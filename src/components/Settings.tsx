@@ -20,6 +20,7 @@ const flip = (ids: string[], id: string) =>
 export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  const [renamed, setRenamed] = useState(false)
 
   const save = async <T,>(method: string, path: string, body?: object): Promise<T | null> => {
     setBusy(true)
@@ -55,6 +56,14 @@ export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
       combatPower: Number(data.get('combatPower') || 0),
     })
     if (saved) form.reset()
+  }
+
+  const rename = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setRenamed(false)
+    const nickname = String(new FormData(event.currentTarget).get('nickname')).trim()
+    if (nickname === me.nickname) return
+    if (await save('PATCH', 'member', { nickname })) setRenamed(true)
   }
 
   const enterRoom = async (event: FormEvent<HTMLFormElement>) => {
@@ -165,6 +174,27 @@ export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
           </button>
         </form>
       </div>
+
+      <h2>닉네임</h2>
+      <form className="card form" onSubmit={rename}>
+        <div className="search">
+          <label>
+            로그인할 때도 이 닉네임을 써요
+            <input
+              key={me.nickname}
+              name="nickname"
+              defaultValue={me.nickname}
+              maxLength={12}
+              autoComplete="off"
+              required
+            />
+          </label>
+          <button className="secondary" disabled={busy}>
+            변경
+          </button>
+        </div>
+        {renamed && <p role="status">바꿨어요. 다음 로그인부터 새 닉네임을 입력하세요.</p>}
+      </form>
 
       <button type="button" className="text" disabled={busy} onClick={() => save('DELETE', 'session')}>
         로그아웃

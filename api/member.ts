@@ -1,14 +1,23 @@
-/** PATCH /api/member { rosterTasks } → 원정대 공통 숙제 켜고 끄기 */
+/** PATCH /api/member { nickname?, rosterTasks? } → 내 닉네임, 원정대 공통 숙제 바꾸기 */
 import { ROSTER_TASKS } from '../src/data/tasks.js'
 import { requireMember } from './_lib/auth.js'
-import { db, eq } from './_lib/db.js'
-import { json, readBody, readIds, route } from './_lib/http.js'
+import { DbError, db, eq } from './_lib/db.js'
+import { HttpError, json, readBody, readIds, readText, route } from './_lib/http.js'
 
 export const config = { regions: ['icn1'] }
 
 export const PATCH = route(async (request) => {
   const me = await requireMember(request)
   const body = await readBody(request)
-  await db.update('members', { id: eq(me.id) }, { roster_tasks: readIds(body.rosterTasks, ROSTER_TASKS) })
+  const row: Record<string, unknown> = {}
+  if (body.nickname !== undefined) row.nickname = readText(body.nickname, '닉네임', 12)
+  if (body.rosterTasks !== undefined) row.roster_tasks = readIds(body.rosterTasks, ROSTER_TASKS)
+  if (Object.keys(row).length === 0) throw new HttpError(400, '잘못된 요청이에요.')
+  try {
+    await db.update('members', { id: eq(me.id) }, row)
+  } catch (error) {
+    if (error instanceof DbError && error.code === '23505') throw new HttpError(409, '이미 있는 닉네임이에요.')
+    throw error
+  }
   return json({ ok: true })
 })
