@@ -124,6 +124,12 @@ summary + .raid { padding-top: 0; }
 .person > strong { padding: 4px 0; overflow-wrap: anywhere; }
 .person li { flex-wrap: nowrap; min-height: 32px; }
 .person li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.star { border-radius: 8px; background: color-mix(in srgb, var(--room) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room) 50%, transparent); }
+.star > strong { color: var(--room); }
+.mine + .star { margin-top: 4px; }
+/* 주인공이 남아 있는 난이도에 보이는 작은 프로필 */
+.face { flex: none; width: 24px; height: 24px; margin-left: auto; border-radius: 50%; }
+.board .face + .muted { margin-left: 0; }
 .mine { border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .number { flex: none; font-variant-numeric: tabular-nums; }
 /* 최소 전투력보다 낮은 캐릭터 */

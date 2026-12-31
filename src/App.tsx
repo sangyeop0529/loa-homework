@@ -8,6 +8,7 @@ import RoomPicker from './components/RoomPicker'
 import RoomStatus from './components/RoomStatus'
 import Schedule from './components/Schedule'
 import Settings from './components/Settings'
+import { THEMES } from './data/themes'
 import { useRoom } from './lib/useRoom'
 
 const TABS = [
@@ -51,6 +52,8 @@ export default function App() {
   }
 
   const { me, rooms, members, hiddenIds, boundIds } = room
+  const selected = rooms.find((item) => item.id === roomId)
+  const theme = selected?.theme ? THEMES[selected.theme] : undefined
   const visible = members.filter((member) => !hiddenIds.includes(member.id))
   const setHidden = (id: string, hidden: boolean) =>
     mutate('PATCH', 'member', {
@@ -101,8 +104,8 @@ export default function App() {
               ) : (
                 // 방을 바꾸면 펼친 항목도 처음 상태로 돌아가게 key를 준다
                 <Fragment key={roomId}>
-                  <RoomBanner room={rooms.find((item) => item.id === roomId)} count={members.length} />
-                  <RaidRecruit members={visible} myId={me.id} checks={checks} />
+                  <RoomBanner room={selected} theme={theme} count={members.length} />
+                  <RaidRecruit members={visible} myId={me.id} checks={checks} theme={theme} />
                   <RoomStatus members={visible} myId={me.id} checks={checks} onHide={(id) => setHidden(id, true)} />
                   <HiddenMembers
                     members={members.filter((member) => hiddenIds.includes(member.id))}
