@@ -52,15 +52,20 @@ summary::-webkit-details-marker { display: none; }
 .empty { display: grid; justify-items: start; gap: 12px; margin-bottom: 12px; padding: 16px; }
 
 /* 같이 가기 */
-.member { border-top: 1px solid var(--line); }
+.panel h3 { margin-top: 4px; }
+.board .stack > details > summary::after, .board .stack .fold > summary::after { content: '›'; flex: none; margin-left: 4px; color: var(--muted); }
+.board .stack > details[open] > summary::after, .board .stack .fold[open] > summary::after { rotate: 90deg; }
+.fold + .fold, summary + .fold { border-top: 1px solid var(--line); }
+.fold[open] { padding-bottom: 8px; }
+.people li { padding: 6px 0; }
+.board details .muted { text-align: right; }
+.board summary > .muted { margin-left: auto; }
 .member summary strong { flex: 0 0 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .member summary > .muted { flex: 0 0 48px; text-align: right; }
-.member[open] { padding-bottom: 8px; }
 progress { flex: 1; min-width: 0; height: 6px; border: 0; border-radius: 3px; overflow: hidden; appearance: none; background: var(--line); }
 progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
-.raid { padding: 12px 16px 4px; }
 .room-picker { display: flex; gap: 4px; overflow-x: auto; }
 .room-picker button { flex: 1 0 auto; padding: 0 12px; color: var(--muted); }
 .room-picker button[aria-pressed='true'] { background: var(--line); color: var(--text); font-weight: 700; }

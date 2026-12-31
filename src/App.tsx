@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import Entry from './components/Entry'
 import MyTasks from './components/MyTasks'
 import RaidRecruit from './components/RaidRecruit'
@@ -83,10 +83,11 @@ export default function App() {
               ) : roomId !== room.roomId ? (
                 <p className="muted">불러오는 중…</p>
               ) : (
-                <>
+                // 방을 바꾸면 펼친 항목도 처음 상태로 돌아가게 key를 준다
+                <Fragment key={roomId}>
+                  <RaidRecruit members={members} myId={me.id} checks={checks} />
                   <RoomStatus members={members} myId={me.id} checks={checks} />
-                  <RaidRecruit members={members} checks={checks} />
-                </>
+                </Fragment>
               )}
             </div>
           </section>
