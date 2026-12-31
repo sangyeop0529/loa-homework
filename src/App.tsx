@@ -3,6 +3,7 @@ import Entry from './components/Entry'
 import HiddenMembers from './components/HiddenMembers'
 import MyTasks from './components/MyTasks'
 import RaidRecruit from './components/RaidRecruit'
+import RoomBanner from './components/RoomBanner'
 import RoomPicker from './components/RoomPicker'
 import RoomStatus from './components/RoomStatus'
 import Settings from './components/Settings'
@@ -98,6 +99,7 @@ export default function App() {
               ) : (
                 // 방을 바꾸면 펼친 항목도 처음 상태로 돌아가게 key를 준다
                 <Fragment key={roomId}>
+                  <RoomBanner room={rooms.find((item) => item.id === roomId)} count={members.length} />
                   <RaidRecruit members={visible} myId={me.id} checks={checks} />
                   <RoomStatus members={visible} myId={me.id} checks={checks} onHide={(id) => setHidden(id, true)} />
                   <HiddenMembers

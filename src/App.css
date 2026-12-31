@@ -136,6 +136,10 @@ progress::-moz-progress-bar { background: var(--accent); }
 .room-picker button { flex: 1 0 auto; padding: 0 12px; color: var(--muted); }
 .room-picker button[aria-pressed='true'] { background: var(--line); color: var(--text); font-weight: 700; }
 
+.room-banner { display: flex; align-items: center; gap: 16px; min-height: 96px; padding: 16px; border-radius: 12px; background: linear-gradient(100deg, var(--card) 20%, color-mix(in srgb, var(--room) 34%, var(--card))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room) 40%, transparent); }
+.room-banner strong { display: block; font-size: 20px; }
+.room-banner img { flex: none; width: 64px; height: 64px; border: 2px solid var(--room); border-radius: 50%; }
+
 .hide { display: block; margin-left: auto; }
 
 /* 입장과 설정 */

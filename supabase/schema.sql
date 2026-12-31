@@ -4,6 +4,7 @@ create table if not exists public.rooms (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   invite_code text not null unique default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
+  theme text, -- 방 꾸미기(src/data/themes.ts의 id). 비어 있으면 기본 모습
   created_at timestamptz not null default now()
 );
 
@@ -88,9 +89,9 @@ revoke execute on function public.try_pin(uuid) from public, anon, authenticated
 grant execute on function public.try_pin(uuid) to service_role;
 
 -- 방 만들기. 아래 결과에 나오는 invite_code가 초대 코드다.
-insert into public.rooms (name, created_at)
-select name, now() + delay
-from (values ('지인방', interval '0'), ('스트리머방', interval '1 second'), ('길드방', interval '2 seconds')) as new_rooms (name, delay)
+insert into public.rooms (name, theme, created_at)
+select name, theme, now() + delay
+from (values ('지인방', 'friends', interval '0'), ('스트리머방', 'stream', interval '1 second'), ('길드방', 'guild', interval '2 seconds')) as new_rooms (name, theme, delay)
 where not exists (select 1 from public.rooms);
 
 select name, invite_code from public.rooms order by created_at;

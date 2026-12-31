@@ -32,7 +32,7 @@ async function roomsOf(memberId: string): Promise<RoomRow[]> {
   const seats = await db.select<{ room_id: string }>('room_members', { select: 'room_id', member_id: eq(memberId) })
   if (seats.length === 0) return []
   return db.select<RoomRow>('rooms', {
-    select: 'id,name,invite_code',
+    select: 'id,name,invite_code,theme',
     id: oneOf(seats.map((seat) => seat.room_id)),
     order: 'created_at',
   })
@@ -93,7 +93,7 @@ export const GET = route(async (request) => {
 
   const state: RoomState = {
     me: toMember(me),
-    rooms: rooms.map(({ id, name, invite_code }) => ({ id, name, inviteCode: invite_code })),
+    rooms: rooms.map(({ id, name, invite_code, theme }) => ({ id, name, inviteCode: invite_code, theme })),
     roomId: room?.id ?? null,
     members: members.map(toMember),
     hiddenIds: me.hidden_members,

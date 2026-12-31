@@ -48,6 +48,8 @@ export interface Room {
   id: string
   name: string
   inviteCode: string
+  /** 방 꾸미기(data/themes.ts). 없으면 기본 모습 */
+  theme: string | null
 }
 
 /** GET /api/state 응답 */
