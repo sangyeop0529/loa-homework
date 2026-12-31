@@ -167,7 +167,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                 <th scope="col">캐릭터</th>
                 {columns.map((task) => (
                   <th key={task.id} scope="col">
-                    {task.short}
+                    {raidOf(task) ? <span className="raid-head">{task.short}</span> : task.short}
                   </th>
                 ))}
               </tr>
@@ -193,15 +193,17 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                       return (
                         <td key={column.id}>
                           {task && (
-                            <label className="cell">
-                              {checkbox(character.id, tasks, task, `${character.name} ${task.name}`)}
-                              {task.level && <span className="muted">{LEVEL_NAMES[task.level]}</span>}
-                            </label>
-                          )}
-                          {task && raid && (
-                            <div className="raid-cell">
-                              <ModeButton character={character} raid={raid} onSetSolo={onSetSolo} />
-                              <span className="muted number">{goldOf(character, raid)}</span>
+                            <div className={raid && 'raid-cell'}>
+                              <label className="cell">
+                                {checkbox(character.id, tasks, task, `${character.name} ${task.name}`)}
+                                {task.level && raid && (
+                                  <span>
+                                    {LEVEL_NAMES[task.level]}
+                                    <span className="muted number">{goldOf(character, raid)}</span>
+                                  </span>
+                                )}
+                              </label>
+                              {raid && <ModeButton character={character} raid={raid} onSetSolo={onSetSolo} />}
                             </div>
                           )}
                         </td>

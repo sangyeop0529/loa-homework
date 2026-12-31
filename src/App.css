@@ -201,12 +201,13 @@ progress::-moz-progress-bar { background: var(--accent); }
   .tabs button[aria-current='page'] { color: var(--text); font-weight: 700; }
 }
 
-/* PC: 왼쪽에 내 숙제, 오른쪽에 같이 가기와 일정 */
+/* PC */
 @media (min-width: 900px) {
   .phone-only { display: none; }
   .app { padding: 32px 24px; }
-  .board { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr; gap: 24px; align-items: start; }
-  .board > :first-child { grid-row: span 2; }
+  /* 좁은 창에서는 내 숙제가 한 줄을 다 쓰고 나머지가 아래에 나란히 온다 */
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .board > :first-child { grid-column: 1 / -1; }
   .panel > h2 { margin-bottom: 12px; }
   .gold dl { display: flex; flex-wrap: wrap; gap: 8px 32px; }
   .gold dl > div { display: block; }
@@ -214,9 +215,19 @@ progress::-moz-progress-bar { background: var(--accent); }
   th, td { padding: 4px; border-bottom: 1px solid var(--line); text-align: center; }
   thead th { height: 44px; color: var(--muted); font-size: 13px; font-weight: 400; }
   th:first-child { text-align: left; }
-  /* 칸이 좁으면 두 줄로 나뉜다 */
-  .raid-cell { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; padding-bottom: 6px; }
-  .raid-cell .mode { min-height: 32px; line-height: 32px; }
-  .raid-cell button.mode { line-height: 1.5; }
-  .cell { display: grid; place-content: center; justify-items: center; gap: 4px; min-height: 56px; cursor: pointer; }
+  /* 체크박스 · 난이도와 골드 두 줄 · 동료/파티. 모두 줄 가운데에 맞추고 폭을 고정해 위아래를 맞춘다 */
+  .raid-cell, .raid-head { width: 138px; margin: 0 auto; }
+  .raid-cell { display: flex; align-items: center; }
+  .raid-cell .cell { flex: 1; display: flex; align-items: center; justify-content: start; gap: 8px; font-size: 13px; line-height: 18px; text-align: left; }
+  .raid-cell .number { display: block; }
+  .raid-cell .mode { min-width: 46px; }
+  .raid-head { display: block; padding-left: 28px; text-align: left; }
+  .cell { display: grid; place-content: center; min-height: 56px; cursor: pointer; }
+  .cell:has(:checked) { color: var(--muted); }
+}
+
+/* 넓은 PC: 왼쪽에 내 숙제, 오른쪽에 같이 가기와 일정 */
+@media (min-width: 1200px) {
+  .board { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto 1fr; }
+  .board > :first-child { grid-column: auto; grid-row: span 2; }
 }
