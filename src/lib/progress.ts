@@ -43,16 +43,23 @@ export function countDone(ownerId: string, tasks: Task[], checks: Checks) {
   return { done, total: tasks.length }
 }
 
+const weeklyOf = (tasks: Task[]) => tasks.filter((task) => task.reset === 'weekly')
+
+/** 이번 주 숙제를 다 끝냈는지. 매일 숙제는 보지 않고, 주간 숙제가 없으면 false */
+export function isWeekDone(ownerId: string, tasks: Task[], checks: Checks) {
+  const { done, total } = countDone(ownerId, weeklyOf(tasks), checks)
+  return total > 0 && done === total
+}
+
 /** 멤버의 주간 숙제를 캐릭터별, 원정대 공통으로 나눈 것 */
 export function weeklyGroups(member: Member) {
-  const weekly = (tasks: Task[]) => tasks.filter((task) => task.reset === 'weekly')
   return [
     ...member.characters.map((character) => ({
       ownerId: character.id,
       name: character.name,
-      tasks: weekly(tasksOf(character)),
+      tasks: weeklyOf(tasksOf(character)),
     })),
-    { ownerId: member.id, name: '원정대 공통', tasks: weekly(rosterTasksOf(member)) },
+    { ownerId: member.id, name: '원정대 공통', tasks: weeklyOf(rosterTasksOf(member)) },
   ].filter((group) => group.tasks.length > 0)
 }
 

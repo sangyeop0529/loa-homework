@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
-import { checkKey, countDone, rosterTasksOf, tasksOf } from '../lib/progress'
+import { checkKey, countDone, isWeekDone, rosterTasksOf, tasksOf } from '../lib/progress'
 import { isBoundOnly, raidGold, weeklyGold } from '../lib/gold'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
 import { GoldBarsIcon } from './GoldIcon'
@@ -27,7 +27,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
   const gold = weeklyGold(me, boundIds, checks)
   const goldOf = (character: Character, raid: Raid) =>
     format(raidGold(character, raid, isBoundOnly(me, boundIds, character.id)).total)
-  /** 방금 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
+  /** 방금 주간 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
   const [justDone, setJustDone] = useState('')
   // 아무 캐릭터도 안 하는 숙제는 표에서 뺀다
   const columns = COLUMNS.filter((column) =>
@@ -35,8 +35,9 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
   )
 
   const toggle = (ownerId: string, tasks: Task[], task: Task, checked: boolean) => {
-    const { done, total } = countDone(ownerId, tasks, checks)
-    setJustDone(checked && done === total - 1 ? ownerId : '')
+    const after = new Set(checks).add(checkKey(ownerId, task.id))
+    const finished = checked && !isWeekDone(ownerId, tasks, checks) && isWeekDone(ownerId, tasks, after)
+    setJustDone(finished ? ownerId : '')
     onToggle(ownerId, task.id, checked)
   }
 
@@ -69,12 +70,14 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
   const card = (ownerId: string, title: string, tasks: Task[], character?: Character) => {
     const { done, total } = countDone(ownerId, tasks, checks)
     if (total === 0) return null
-    const state = done < total ? '' : justDone === ownerId ? ' done just-done' : ' done'
+    const weekDone = isWeekDone(ownerId, tasks, checks)
+    const state = !weekDone ? '' : justDone === ownerId ? ' done just-done' : ' done'
+    const status = done === total ? '완료' : weekDone ? '주간 완료' : `${done} / ${total}`
     return (
       <details key={ownerId} className={`card${state}`} open={done < total}>
         <summary>
           <strong>{title}</strong>
-          <span className="muted status">{done < total ? `${done} / ${total}` : '완료'}</span>
+          <span className="muted status">{status}</span>
         </summary>
         {tasks.map((task) => {
           const raid = raidOf(task)
@@ -136,9 +139,8 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
               {me.characters.map((character) => {
                 const tasks = tasksOf(character)
                 const mine = new Map(tasks.map((task) => [task.id, task]))
-                const { done, total } = countDone(character.id, tasks, checks)
                 return (
-                  <tr key={character.id} className={total > 0 && done === total ? 'done' : undefined}>
+                  <tr key={character.id} className={isWeekDone(character.id, tasks, checks) ? 'done' : undefined}>
                     <th scope="row">{character.name}</th>
                     {columns.map((column) => {
                       const task = mine.get(column.id)
