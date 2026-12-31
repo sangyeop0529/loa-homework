@@ -1,0 +1,46 @@
+export type Reset = 'daily' | 'weekly'
+export type RaidId = 'belgardin' | 'serka' | 'cathedral'
+
+export interface Task {
+  id: string
+  name: string
+  /** PC 표 머리글에 쓰는 짧은 이름 */
+  short: string
+  reset: Reset
+  /** 새로 만들 때 켜 둘 숙제 */
+  defaultOn?: boolean
+}
+
+export interface Raid extends Task {
+  id: RaidId
+}
+
+export interface Character {
+  id: string
+  name: string
+  job: string
+  combatPower: number
+  /** 이번 주에 가기로 고른 레이드 (최대 2개) */
+  raids: RaidId[]
+  /** 켜 둔 숙제 */
+  tasks: string[]
+}
+
+export interface Member {
+  id: string
+  nickname: string
+  rosterTasks: string[]
+  characters: Character[]
+}
+
+/** GET /api/state 응답 */
+export interface RoomState {
+  room: { name: string; inviteCode: string }
+  myId: string
+  members: Member[]
+  /** 이번 기간에 완료한 숙제의 키 (checkKey) */
+  checks: string[]
+}
+
+/** 완료한 숙제의 키 모음. 키는 lib/progress.ts의 checkKey로 만든다. */
+export type Checks = ReadonlySet<string>

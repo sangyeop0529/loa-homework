@@ -1,0 +1,64 @@
+/**
+ * POST   /api/character { name, job, combatPower } → 캐릭터 추가
+ * PATCH  /api/character { id, combatPower?, raids?, tasks? } → 수정
+ * DELETE /api/character { id } → 삭제
+ */
+import { CHARACTER_TASKS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
+import { requireMember } from './_lib/auth.js'
+import { DbError, db, eq } from './_lib/db.js'
+import { HttpError, json, readBody, readId, readIds, readText, route } from './_lib/http.js'
+
+export const config = { regions: ['icn1'] }
+
+const MAX_CHARACTERS = 8
+
+function readPower(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000) {
+    throw new HttpError(400, '전투력을 숫자로 입력해 주세요.')
+  }
+  return value
+}
+
+export const POST = route(async (request) => {
+  const me = await requireMember(request)
+  const body = await readBody(request)
+  const row = {
+    member_id: me.id,
+    name: readText(body.name, '캐릭터명', 12),
+    job: readText(body.job, '직업', 12, 0),
+    combat_power: readPower(body.combatPower),
+    tasks: defaultIds(CHARACTER_TASKS),
+  }
+  const mine = await db.select('characters', { select: 'id', member_id: eq(me.id) })
+  if (mine.length >= MAX_CHARACTERS) throw new HttpError(409, `캐릭터는 ${MAX_CHARACTERS}개까지 등록할 수 있어요.`)
+  try {
+    await db.insert('characters', row)
+  } catch (error) {
+    if (error instanceof DbError && error.code === '23505') throw new HttpError(409, '이미 등록한 캐릭터예요.')
+    throw error
+  }
+  return json({ ok: true })
+})
+
+export const PATCH = route(async (request) => {
+  const me = await requireMember(request)
+  const body = await readBody(request)
+  const id = readId(body.id)
+  const row: Record<string, unknown> = {}
+  if (body.combatPower !== undefined) row.combat_power = readPower(body.combatPower)
+  if (body.raids !== undefined) row.raids = readIds(body.raids, RAIDS, MAX_RAIDS)
+  if (body.tasks !== undefined) row.tasks = readIds(body.tasks, CHARACTER_TASKS)
+  if (Object.keys(row).length === 0) throw new HttpError(400, '잘못된 요청이에요.')
+  const updated = await db.update('characters', { id: eq(id), member_id: eq(me.id) }, row)
+  if (updated.length === 0) throw new HttpError(404, '캐릭터를 찾을 수 없어요.')
+  return json({ ok: true })
+})
+
+export const DELETE = route(async (request) => {
+  const me = await requireMember(request)
+  const id = readId((await readBody(request)).id)
+  const removed = await db.remove('characters', { id: eq(id), member_id: eq(me.id) })
+  if (removed.length === 0) throw new HttpError(404, '캐릭터를 찾을 수 없어요.')
+  await db.remove('checks', { owner_id: eq(id), member_id: eq(me.id) })
+  return json({ ok: true })
+})
