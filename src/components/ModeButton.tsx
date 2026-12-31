@@ -11,11 +11,12 @@ interface Props {
 export default function ModeButton({ character, raid, onSetSolo }: Props) {
   const solo = isSolo(character, raid)
   const name = solo ? '동료' : '파티'
-  if (isModeFixed(character, raid)) return <span className="mode">{name}</span>
+  const className = solo ? 'mode solo' : 'mode party'
+  if (isModeFixed(character, raid)) return <span className={className}>{name}</span>
   return (
     <button
       type="button"
-      className="mode"
+      className={className}
       aria-label={`${character.name} ${raid.name} ${name}, ${solo ? '파티' : '동료'}로 바꾸기`}
       onClick={() => onSetSolo(character.id, raid.id, !solo)}
     >

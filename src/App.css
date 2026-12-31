@@ -8,6 +8,8 @@
   --text: #eef0f5;
   --muted: #a3a9b8;
   --accent: #e3c078;
+  --party: #7ed6b8;
+  --solo: #aab4ff;
   --normal: #8b92a3;
   --hard: #7fb4ff;
   --master: #c49bff;
@@ -61,10 +63,14 @@ summary::-webkit-details-marker { display: none; }
 .gold .number > strong { color: var(--accent); }
 .raid-row { display: flex; align-items: center; gap: 8px; }
 .raid-row .task { flex: 1; min-width: 0; }
-.raid-row > .number { min-width: 52px; text-align: right; }
+.raid-row > .number { min-width: 72px; text-align: right; }
+.coin { margin-right: 4px; vertical-align: -2px; }
 /* 누르는 영역은 44px, 보이는 크기는 작게 */
-.mode { flex: none; min-width: 44px; padding: 0; color: var(--muted); font-size: 13px; text-align: center; }
-button.mode > span { display: inline-block; padding: 3px 9px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+.mode { flex: none; min-width: 44px; padding: 0; font-size: 13px; text-align: center; }
+.party { color: var(--party); }
+.solo { color: var(--solo); }
+/* 바꿀 수 있는 것만 테두리와 배경을 넣는다 */
+button.mode > span { display: inline-block; padding: 3px 9px; border: 1px solid; border-radius: 8px; background: color-mix(in srgb, currentColor 14%, transparent); }
 
 /* 난이도 앞의 작은 마름모. 색은 거들 뿐이고 글자로도 구분된다 */
 [data-level]::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 2px; background: var(--normal); rotate: 45deg; }

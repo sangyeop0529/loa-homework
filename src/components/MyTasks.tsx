@@ -3,6 +3,7 @@ import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { checkKey, countDone, rosterTasksOf, tasksOf } from '../lib/progress'
 import { isBoundOnly, raidGold, weeklyGold } from '../lib/gold'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
+import GoldIcon from './GoldIcon'
 import ModeButton from './ModeButton'
 
 interface Props {
@@ -61,7 +62,10 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
     <div key={task.id} className="raid-row">
       {labeled(character.id, tasks, task)}
       <ModeButton character={character} raid={raid} onSetSolo={onSetSolo} />
-      <span className="number">{goldOf(character, raid)}</span>
+      <span className="number">
+        <GoldIcon />
+        {goldOf(character, raid)}
+      </span>
     </div>
   )
 
@@ -92,6 +96,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
           <p>
             <strong>이번 주 골드</strong>
             <span className="number">
+              <GoldIcon />
               <strong>{format(gold.earned)}</strong> / {format(gold.total)}
             </span>
           </p>
@@ -150,7 +155,10 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                           {task && raid && (
                             <div className="raid-cell">
                               <ModeButton character={character} raid={raid} onSetSolo={onSetSolo} />
-                              <span className="muted number">{goldOf(character, raid)}</span>
+                              <span className="muted number">
+                                <GoldIcon />
+                                {goldOf(character, raid)}
+                              </span>
                             </div>
                           )}
                         </td>
