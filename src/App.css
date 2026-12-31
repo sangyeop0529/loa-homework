@@ -125,6 +125,9 @@ summary + .raid { padding-top: 0; }
 .person + .person { border-top: 1px solid var(--line); }
 .person li { flex-wrap: nowrap; min-height: 32px; }
 .number { flex: none; font-variant-numeric: tabular-nums; }
+/* 최소 전투력보다 낮은 캐릭터 */
+.under { color: var(--urgent); }
+.under small { margin-right: 6px; font-size: 13px; }
 /* 사람별 남은 숙제: 캐릭터 이름 아래에 남은 것을 적는다 */
 .left-list li { display: block; min-height: 0; padding: 6px 0; }
 .left-list .muted { display: block; }

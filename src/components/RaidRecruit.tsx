@@ -109,7 +109,10 @@ function RaidSection({ group, myId }: { group: RaidGroup; myId: string }) {
                       <span>
                         {name} <span className="muted">{job}</span>
                       </span>
-                      <span className="number">{Math.floor(combatPower).toLocaleString('ko-KR')}</span>
+                      <span className={combatPower < minPower ? 'number under' : 'number'}>
+                        {combatPower < minPower && <small>부족</small>}
+                        {Math.floor(combatPower).toLocaleString('ko-KR')}
+                      </span>
                     </li>
                   ))}
                 </ul>
