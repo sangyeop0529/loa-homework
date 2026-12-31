@@ -13,6 +13,7 @@ interface CharacterRow {
   member_id: string
   name: string
   job: string
+  item_level: number | null
   combat_power: number
   raids: RaidId[]
   tasks: string[]
@@ -32,7 +33,7 @@ export const GET = route(async (request) => {
   const inRoom = oneOf(members.map((member) => member.id))
   const [characters, checks] = await Promise.all([
     db.select<CharacterRow>('characters', {
-      select: 'id,member_id,name,job,combat_power,raids,tasks',
+      select: 'id,member_id,name,job,item_level,combat_power,raids,tasks',
       member_id: inRoom,
       order: 'created_at',
     }),
@@ -52,10 +53,11 @@ export const GET = route(async (request) => {
       rosterTasks: member.roster_tasks,
       characters: characters
         .filter((character) => character.member_id === member.id)
-        .map(({ id, name, job, combat_power, raids, tasks }) => ({
+        .map(({ id, name, job, item_level, combat_power, raids, tasks }) => ({
           id,
           name,
           job,
+          itemLevel: item_level === null ? null : Number(item_level),
           combatPower: Number(combat_power),
           raids,
           tasks,

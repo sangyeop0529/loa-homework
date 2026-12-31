@@ -16,6 +16,7 @@ Node.js 20.19 이상이 필요하다. DB는 Supabase SQL Editor에서 `supabase/
 - `src/lib/useRoom.ts`: 방 상태, 15초 갱신, 체크 저장
 - `api/`: 서버 함수. DB 비밀 키는 여기서만 쓴다
 - `dev-api.ts`: `npm run dev`에서 `api/`를 실행하는 플러그인
+- `api/_lib/lostark.ts`: 로스트아크 Open API 호출 (분당 100회 제한)
 
 ## PIN을 잊은 사람이 있을 때
 
@@ -30,5 +31,5 @@ update public.members set pin_hash = null, failed_pins = 0, locked_until = null 
 - [x] 1. 화면 구현
 - [x] 2. 체크 저장과 매일·수요일 06시 초기화
 - [x] 3. Supabase 연결, 방 입장·PIN·설정 화면
-- [ ] 4. 로아 API로 캐릭터 불러오기
+- [x] 4. 로아 API로 캐릭터 불러오기
 - [ ] 5. Vercel 배포

@@ -1,16 +1,14 @@
 /**
- * POST   /api/character { name, job, combatPower } → 캐릭터 추가
+ * POST   /api/character { name, job, combatPower } → 직접 추가
  * PATCH  /api/character { id, combatPower?, raids?, tasks? } → 수정
  * DELETE /api/character { id } → 삭제
  */
-import { CHARACTER_TASKS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
+import { CHARACTER_TASKS, MAX_CHARACTERS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
 import { requireMember } from './_lib/auth.js'
 import { DbError, db, eq } from './_lib/db.js'
 import { HttpError, json, readBody, readId, readIds, readText, route } from './_lib/http.js'
 
 export const config = { regions: ['icn1'] }
-
-const MAX_CHARACTERS = 8
 
 function readPower(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1_000_000) {

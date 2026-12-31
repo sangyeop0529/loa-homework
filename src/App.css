@@ -82,6 +82,16 @@ input:not([type='checkbox']) { width: 100%; min-height: 44px; padding: 0 12px; b
 .power label { flex: 1; max-width: 200px; }
 .power .danger { margin-left: auto; }
 
+/* 원정대 불러오기 */
+.title-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.title-row h2 { margin: 0; }
+.flat { padding: 0; }
+.search { display: flex; align-items: end; gap: 8px; }
+.search label { flex: 1; min-width: 0; }
+.form .task { display: flex; gap: 12px; color: inherit; font-size: inherit; }
+.form .error { margin: 0; }
+.roster-list { max-height: 420px; overflow-y: auto; }
+
 /* 폰: 탭으로 한 화면씩 */
 @media (max-width: 899px) {
   .pc-only { display: none; }

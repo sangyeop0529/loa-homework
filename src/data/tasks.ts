@@ -7,6 +7,8 @@ export const RAIDS: Raid[] = [
   { id: 'cathedral', name: '지평의 성당', short: '성당', reset: 'weekly' },
 ]
 export const MAX_RAIDS = 2
+/** 한 사람이 등록할 수 있는 캐릭터 수 */
+export const MAX_CHARACTERS = 8
 
 /** 레이드를 뺀 캐릭터별 숙제 */
 export const CHARACTER_TASKS: Task[] = [

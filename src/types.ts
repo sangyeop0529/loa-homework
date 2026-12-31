@@ -19,6 +19,8 @@ export interface Character {
   id: string
   name: string
   job: string
+  /** 직접 추가한 캐릭터는 null */
+  itemLevel: number | null
   combatPower: number
   /** 이번 주에 가기로 고른 레이드 (최대 2개) */
   raids: RaidId[]
@@ -40,6 +42,22 @@ export interface RoomState {
   members: Member[]
   /** 이번 기간에 완료한 숙제의 키 (checkKey) */
   checks: string[]
+}
+
+/** POST /api/roster 응답의 한 줄 */
+export interface RosterCharacter {
+  name: string
+  server: string
+  job: string
+  itemLevel: number
+}
+
+/** PATCH /api/roster 응답. 모두 캐릭터명 목록이다. */
+export interface ImportResult {
+  saved: string[]
+  notFound: string[]
+  /** 저장했지만 API가 전투력을 주지 않은 캐릭터 */
+  noPower: string[]
 }
 
 /** 완료한 숙제의 키 모음. 키는 lib/progress.ts의 checkKey로 만든다. */

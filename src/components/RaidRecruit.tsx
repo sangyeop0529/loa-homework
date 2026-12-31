@@ -48,7 +48,10 @@ export default function RaidRecruit({ members, checks }: Props) {
                         <strong>{member.nickname}</strong> {character.name}
                         {character.job && <span className="muted"> · {character.job}</span>}
                       </span>
-                      <span className="muted">전투력 {character.combatPower.toLocaleString('ko-KR')}</span>
+                      <span className="muted">
+                        {character.itemLevel !== null && `Lv.${character.itemLevel.toLocaleString('ko-KR')} · `}
+                        전투력 {character.combatPower.toLocaleString('ko-KR')}
+                      </span>
                     </li>
                   ))}
                 </ul>

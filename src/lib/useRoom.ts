@@ -57,16 +57,17 @@ export function useRoom() {
     }
   }, [status, refresh])
 
-  /** 변경 요청을 순서대로 보내고, 모두 끝나면 최신 상태를 받아 온다. 성공하면 true */
+  /** 변경 요청을 순서대로 보내고, 모두 끝나면 최신 상태를 받아 온다. 성공하면 응답, 실패하면 null */
   const mutate = useCallback(
-    async (method: string, path: string, body?: object) => {
+    async <T = unknown>(method: string, path: string, body?: object): Promise<T | null> => {
       version.current++
       inFlight.current++
-      const request = queue.current.then(() => api(method, path, body))
+      const request = queue.current.then(() => api<T>(method, path, body))
       queue.current = request.catch(() => undefined)
+      let result: T | null = null
       let failure: unknown = null
       try {
-        await request
+        result = await request
       } catch (reason) {
         failure = reason
       }
@@ -74,7 +75,7 @@ export function useRoom() {
       inFlight.current--
       if (inFlight.current === 0) await refresh()
       if (failure) fail(failure)
-      return failure === null
+      return result
     },
     [fail, refresh],
   )

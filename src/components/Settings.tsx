@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { CHARACTER_TASKS, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
-import type { Character, Member, Task } from '../types'
+import type { Character, ImportResult, Member, Task } from '../types'
+import RosterImport from './RosterImport'
+
+type Mutate = <T = unknown>(method: string, path: string, body?: object) => Promise<T | null>
 
 interface Props {
   me: Member
   inviteCode: string
-  mutate: (method: string, path: string, body?: object) => Promise<boolean>
+  mutate: Mutate
 }
 
 const flip = (ids: string[], id: string) =>
@@ -13,54 +16,93 @@ const flip = (ids: string[], id: string) =>
 
 export default function Settings({ me, inviteCode, mutate }: Props) {
   const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
 
-  const save = async (method: string, path: string, body?: object) => {
+  const save = async <T,>(method: string, path: string, body?: object): Promise<T | null> => {
     setBusy(true)
-    const ok = await mutate(method, path, body)
+    setNotice('')
+    const result = await mutate<T>(method, path, body)
     setBusy(false)
-    return ok
+    return result
+  }
+
+  /** 새 캐릭터는 등록하고, 이미 있는 캐릭터는 레벨·전투력만 갱신한다 */
+  const importCharacters = async (names: string[]) => {
+    const result = await save<ImportResult>('PATCH', 'roster', { names })
+    if (!result) return false
+    setNotice(
+      [
+        result.saved.length > 0 && `${result.saved.length}개 캐릭터 정보를 가져왔어요.`,
+        result.notFound.length > 0 && `찾지 못한 캐릭터: ${result.notFound.join(', ')}`,
+        result.noPower.length > 0 && `전투력은 직접 입력해 주세요: ${result.noPower.join(', ')}`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    )
+    return true
   }
 
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
-    const ok = await save('POST', 'character', {
+    const saved = await save('POST', 'character', {
       name: data.get('name'),
       job: data.get('job'),
       combatPower: Number(data.get('combatPower') || 0),
     })
-    if (ok) form.reset()
+    if (saved) form.reset()
   }
 
   return (
     <main className="settings stack">
-      <h2>내 캐릭터</h2>
+      <div className="title-row">
+        <h2>내 캐릭터</h2>
+        {me.characters.length > 0 && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy}
+            onClick={() => importCharacters(me.characters.map((character) => character.name))}
+          >
+            {busy ? '처리 중…' : '레벨·전투력 갱신'}
+          </button>
+        )}
+      </div>
+      {notice && <p role="status">{notice}</p>}
       {me.characters.length === 0 && <p className="muted">아래에서 캐릭터를 추가해 주세요.</p>}
       {me.characters.map((character) => (
         <CharacterCard key={character.id} character={character} busy={busy} save={save} />
       ))}
 
-      <form className="card form" onSubmit={add}>
-        <h3>캐릭터 추가</h3>
-        <div className="form-row">
-          <label>
-            캐릭터명
-            <input name="name" maxLength={12} autoComplete="off" required />
-          </label>
-          <label>
-            직업
-            <input name="job" maxLength={12} autoComplete="off" />
-          </label>
-          <label>
-            전투력
-            <input name="combatPower" type="number" min={0} max={1000000} step="any" inputMode="decimal" />
-          </label>
-        </div>
-        <button className="primary" disabled={busy}>
-          추가
-        </button>
-      </form>
+      <RosterImport
+        registered={me.characters.map((character) => character.name)}
+        busy={busy}
+        onImport={importCharacters}
+      />
+
+      <details className="card">
+        <summary>직접 추가하기</summary>
+        <form className="form flat" onSubmit={add}>
+          <div className="form-row">
+            <label>
+              캐릭터명
+              <input name="name" maxLength={12} autoComplete="off" required />
+            </label>
+            <label>
+              직업
+              <input name="job" maxLength={12} autoComplete="off" />
+            </label>
+            <label>
+              전투력
+              <input name="combatPower" type="number" min={0} max={1000000} step="any" inputMode="decimal" />
+            </label>
+          </div>
+          <button className="primary" disabled={busy}>
+            추가
+          </button>
+        </form>
+      </details>
 
       <h2>원정대 공통 숙제</h2>
       <div className="card chips-card">
@@ -89,11 +131,11 @@ export default function Settings({ me, inviteCode, mutate }: Props) {
 interface CardProps {
   character: Character
   busy: boolean
-  save: (method: string, path: string, body?: object) => Promise<boolean>
+  save: Mutate
 }
 
 function CharacterCard({ character, busy, save }: CardProps) {
-  const { id, name, job, combatPower, raids, tasks } = character
+  const { id, name, job, itemLevel, combatPower, raids, tasks } = character
 
   const savePower = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -103,7 +145,10 @@ function CharacterCard({ character, busy, save }: CardProps) {
   return (
     <details className="card">
       <summary>
-        <strong>{name}</strong>
+        <span>
+          <strong>{name}</strong>
+          {itemLevel !== null && <span className="muted"> Lv.{itemLevel.toLocaleString('ko-KR')}</span>}
+        </span>
         <span className="muted">
           {raids.length > 0
             ? RAIDS.filter((raid) => raids.includes(raid.id)).map((raid) => raid.name).join(', ')
