@@ -29,6 +29,14 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
   // 15초마다 새로 그려지므로 그때의 시각을 쓴다
   const now = Date.now()
   const deadline = weeklyDeadline(now)
+  // 월·화 강조는 골드 캐릭터와 원정대 공통만 본다
+  const goldMe = { ...me, characters: me.characters.filter(({ id }) => !isBoundOnly(me, boundIds, id)) }
+  const goldLeft = weeklyGold(goldMe, boundIds, checks)
+  const isLate = (ownerId: string, tasks: Task[]) =>
+    deadline === 'urgent' &&
+    !isBoundOnly(me, boundIds, ownerId) &&
+    tasks.some((task) => task.reset === 'weekly') &&
+    !isWeekDone(ownerId, tasks, checks)
   const { all, earned } = weeklyGold(me, boundIds, checks)
   const goldRows = [
     { label: '전체 골드', got: earned.total, max: all.total },
@@ -81,8 +89,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
     const { done, total } = countDone(ownerId, tasks, checks)
     if (total === 0) return null
     const weekDone = isWeekDone(ownerId, tasks, checks)
-    const late = deadline === 'urgent' && !weekDone && tasks.some((task) => task.reset === 'weekly')
-    const state = late ? ' late' : !weekDone ? '' : justDone === ownerId ? ' done just-done' : ' done'
+    const state = isLate(ownerId, tasks) ? ' late' : !weekDone ? '' : justDone === ownerId ? ' done just-done' : ' done'
     const status = done === total ? '완료' : weekDone ? '주간 완료' : `${done} / ${total}`
     return (
       <details key={ownerId} className={`card${state}`} open={done < total}>
@@ -103,7 +110,13 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
       <h2>내 숙제</h2>
 
       {deadline && (
-        <Deadline me={me} checks={checks} level={deadline} now={now} gold={all.total - earned.total} />
+        <Deadline
+          me={goldMe}
+          checks={checks}
+          level={deadline}
+          now={now}
+          gold={goldLeft.all.total - goldLeft.earned.total}
+        />
       )}
 
       {all.total > 0 && (
@@ -157,7 +170,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                 const tasks = tasksOf(character)
                 const rowState = isWeekDone(character.id, tasks, checks)
                   ? 'done'
-                  : deadline === 'urgent' && tasks.some((task) => task.reset === 'weekly')
+                  : isLate(character.id, tasks)
                     ? 'late'
                     : undefined
                 const mine = new Map(tasks.map((task) => [task.id, task]))
