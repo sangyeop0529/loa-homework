@@ -34,6 +34,7 @@ create table if not exists public.characters (
   item_level numeric,
   combat_power numeric not null default 0,
   raids text[] not null default '{}',
+  raid_levels jsonb not null default '{}',
   tasks text[] not null default '{}',
   created_at timestamptz not null default now(),
   unique (member_id, name)

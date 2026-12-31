@@ -1,6 +1,6 @@
 /** GET /api/state → 방 전체 상태. 지난 기간의 체크는 빼고 보내므로 06시가 지나면 저절로 초기화된다. */
 import { periodKey } from '../src/lib/period.js'
-import type { RaidId, RoomState } from '../src/types.js'
+import type { Character, RaidId, RoomState } from '../src/types.js'
 import { requireMember } from './_lib/auth.js'
 import { db, eq, oneOf, type MemberRow } from './_lib/db.js'
 import { json, route } from './_lib/http.js'
@@ -16,6 +16,7 @@ interface CharacterRow {
   item_level: number | null
   combat_power: number
   raids: RaidId[]
+  raid_levels: Character['raidLevels']
   tasks: string[]
 }
 
@@ -33,7 +34,7 @@ export const GET = route(async (request) => {
   const inRoom = oneOf(members.map((member) => member.id))
   const [characters, checks] = await Promise.all([
     db.select<CharacterRow>('characters', {
-      select: 'id,member_id,name,job,item_level,combat_power,raids,tasks',
+      select: 'id,member_id,name,job,item_level,combat_power,raids,raid_levels,tasks',
       member_id: inRoom,
       order: 'created_at',
     }),
@@ -53,13 +54,14 @@ export const GET = route(async (request) => {
       rosterTasks: member.roster_tasks,
       characters: characters
         .filter((character) => character.member_id === member.id)
-        .map(({ id, name, job, item_level, combat_power, raids, tasks }) => ({
+        .map(({ id, name, job, item_level, combat_power, raids, raid_levels, tasks }) => ({
           id,
           name,
           job,
           itemLevel: item_level === null ? null : Number(item_level),
           combatPower: Number(combat_power),
           raids,
+          raidLevels: raid_levels,
           tasks,
         })),
     })),

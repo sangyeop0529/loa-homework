@@ -1,13 +1,23 @@
-import { CHARACTER_TASKS, RAIDS, ROSTER_TASKS } from '../data/tasks'
-import type { Character, Checks, Member, RaidId, Task } from '../types'
+import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS, ROSTER_TASKS, SOLO_LEVEL } from '../data/tasks'
+import type { Character, Checks, LevelId, Member, Raid, Task } from '../types'
 
 /** ownerId는 캐릭터 id, 원정대 공통 숙제는 멤버 id */
 export const checkKey = (ownerId: string, taskId: string) => `${ownerId}:${taskId}`
 
-/** 캐릭터가 할 숙제: 고른 레이드 + 켜 둔 숙제 */
+/** 전투력으로 갈 수 있는 가장 높은 난이도. 모두 부족하면 가장 쉬운 난이도 */
+export const autoLevel = (raid: Raid, combatPower: number): LevelId =>
+  (raid.levels.findLast((level) => combatPower >= level.minPower) ?? raid.levels[0]).id
+
+export const levelOf = (character: Character, raid: Raid): LevelId =>
+  character.raidLevels[raid.id] ?? autoLevel(raid, character.combatPower)
+
+/** 캐릭터가 할 숙제: 고른 레이드(난이도 포함) + 켜 둔 숙제 */
 export function tasksOf(character: Character): Task[] {
   return [
-    ...RAIDS.filter((raid) => character.raids.includes(raid.id)),
+    ...RAIDS.filter((raid) => character.raids.includes(raid.id)).map((raid) => {
+      const level = LEVEL_NAMES[levelOf(character, raid)]
+      return { ...raid, name: `${raid.name} ${level}`, short: `${raid.short} ${level}` }
+    }),
     ...CHARACTER_TASKS.filter((task) => character.tasks.includes(task.id)),
   ]
 }
@@ -43,13 +53,24 @@ export function weeklyProgress(member: Member, checks: Checks) {
   )
 }
 
-/** 이 레이드를 골랐지만 아직 안 간 캐릭터. 전투력 높은 순 */
-export function waitingFor(raidId: RaidId, members: Member[], checks: Checks) {
-  return members
+/** 이 레이드를 골랐지만 아직 안 간 캐릭터를 난이도별로 묶은 것. 어려운 난이도, 높은 전투력 순 */
+export function waitingFor(raid: Raid, members: Member[], checks: Checks) {
+  const waiting = members
     .flatMap((member) => member.characters.map((character) => ({ member, character })))
     .filter(
       ({ character }) =>
-        character.raids.includes(raidId) && !checks.has(checkKey(character.id, raidId)),
+        character.raids.includes(raid.id) && !checks.has(checkKey(character.id, raid.id)),
     )
     .sort((a, b) => b.character.combatPower - a.character.combatPower)
+  const inLevel = (id: LevelId) => waiting.filter(({ character }) => levelOf(character, raid) === id)
+
+  return {
+    groups: raid.levels
+      .filter((level) => level.id !== SOLO_LEVEL)
+      .map((level) => ({ level: level.id, waiting: inLevel(level.id) }))
+      .filter((group) => group.waiting.length > 0)
+      .reverse(),
+    /** 파티가 필요 없어 모집에서 뺀 캐릭터 수 */
+    soloCount: inLevel(SOLO_LEVEL).length,
+  }
 }

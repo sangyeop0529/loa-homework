@@ -1,6 +1,6 @@
 /**
  * POST   /api/character { name, job, combatPower } → 직접 추가
- * PATCH  /api/character { id, combatPower?, raids?, tasks? } → 수정
+ * PATCH  /api/character { id, combatPower?, raids?, raidLevels?, tasks? } → 수정
  * DELETE /api/character { id } → 삭제
  */
 import { CHARACTER_TASKS, MAX_CHARACTERS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
@@ -15,6 +15,16 @@ function readPower(value: unknown): number {
     throw new HttpError(400, '전투력을 숫자로 입력해 주세요.')
   }
   return value
+}
+
+/** { 레이드 id: 난이도 id }. 빠진 레이드는 전투력에 맞춰 자동으로 정해진다 */
+function readLevels(value: unknown): Record<string, string> {
+  const entries = typeof value === 'object' && value !== null ? Object.entries(value) : null
+  const valid = entries?.every(([raidId, levelId]) =>
+    RAIDS.find((raid) => raid.id === raidId)?.levels.some((level) => level.id === levelId),
+  )
+  if (!entries || !valid) throw new HttpError(400, '잘못된 요청이에요.')
+  return Object.fromEntries(entries)
 }
 
 export const POST = route(async (request) => {
@@ -45,6 +55,7 @@ export const PATCH = route(async (request) => {
   const row: Record<string, unknown> = {}
   if (body.combatPower !== undefined) row.combat_power = readPower(body.combatPower)
   if (body.raids !== undefined) row.raids = readIds(body.raids, RAIDS, MAX_RAIDS)
+  if (body.raidLevels !== undefined) row.raid_levels = readLevels(body.raidLevels)
   if (body.tasks !== undefined) row.tasks = readIds(body.tasks, CHARACTER_TASKS)
   if (Object.keys(row).length === 0) throw new HttpError(400, '잘못된 요청이에요.')
   const updated = await db.update('characters', { id: eq(id), member_id: eq(me.id) }, row)

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { CHARACTER_TASKS, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
-import type { Character, ImportResult, Member, Task } from '../types'
+import { CHARACTER_TASKS, LEVEL_NAMES, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
+import { autoLevel, levelOf } from '../lib/progress'
+import type { Character, ImportResult, Member, RaidId, Task } from '../types'
 import RosterImport from './RosterImport'
 
 type Mutate = <T = unknown>(method: string, path: string, body?: object) => Promise<T | null>
@@ -135,7 +136,13 @@ interface CardProps {
 }
 
 function CharacterCard({ character, busy, save }: CardProps) {
-  const { id, name, job, itemLevel, combatPower, raids, tasks } = character
+  const { id, name, job, itemLevel, combatPower, raids, raidLevels, tasks } = character
+  const pickedRaids = RAIDS.filter((raid) => raids.includes(raid.id))
+
+  const saveLevel = (raidId: RaidId, level: string) => {
+    const { [raidId]: _, ...others } = raidLevels
+    void save('PATCH', 'character', { id, raidLevels: level ? { ...others, [raidId]: level } : others })
+  }
 
   const savePower = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -150,13 +157,13 @@ function CharacterCard({ character, busy, save }: CardProps) {
           {itemLevel !== null && <span className="muted"> Lv.{itemLevel.toLocaleString('ko-KR')}</span>}
         </span>
         <span className="muted">
-          {raids.length > 0
-            ? RAIDS.filter((raid) => raids.includes(raid.id)).map((raid) => raid.name).join(', ')
+          {pickedRaids.length > 0
+            ? pickedRaids.map((raid) => `${raid.short} ${LEVEL_NAMES[levelOf(character, raid)]}`).join(', ')
             : '레이드를 골라 주세요'}
         </span>
       </summary>
       <div className="chips-card">
-        <p className="muted">이번 주 레이드 (최대 {MAX_RAIDS}개)</p>
+        <p className="muted">이번 주 레이드 (최대 {MAX_RAIDS}개) · 난이도 괄호는 최소 전투력</p>
         <Chips
           label={`${name} 레이드`}
           items={RAIDS}
@@ -165,6 +172,27 @@ function CharacterCard({ character, busy, save }: CardProps) {
           max={MAX_RAIDS}
           onFlip={(raid) => save('PATCH', 'character', { id, raids: flip(raids, raid) })}
         />
+        {pickedRaids.length > 0 && (
+          <div className="form-row levels">
+            {pickedRaids.map((raid) => (
+              <label key={raid.id}>
+                {raid.name} 난이도
+                <select
+                  value={raidLevels[raid.id] ?? ''}
+                  disabled={busy}
+                  onChange={(event) => saveLevel(raid.id, event.target.value)}
+                >
+                  <option value="">자동 ({LEVEL_NAMES[autoLevel(raid, combatPower)]})</option>
+                  {raid.levels.map((level) => (
+                    <option key={level.id} value={level.id}>
+                      {LEVEL_NAMES[level.id]} ({level.minPower.toLocaleString('ko-KR')})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        )}
         <p className="muted">표시할 숙제</p>
         <Chips
           label={`${name} 숙제`}

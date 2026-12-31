@@ -1,5 +1,6 @@
 export type Reset = 'daily' | 'weekly'
 export type RaidId = 'belgardin' | 'serka' | 'cathedral'
+export type LevelId = 'normal' | 'hard' | 'master' | 'nightmare'
 
 export interface Task {
   id: string
@@ -13,6 +14,8 @@ export interface Task {
 
 export interface Raid extends Task {
   id: RaidId
+  /** 쉬운 난이도부터 */
+  levels: { id: LevelId; minPower: number }[]
 }
 
 export interface Character {
@@ -24,6 +27,8 @@ export interface Character {
   combatPower: number
   /** 이번 주에 가기로 고른 레이드 (최대 2개) */
   raids: RaidId[]
+  /** 직접 고른 난이도. 없는 레이드는 전투력에 맞춰 자동으로 정한다 */
+  raidLevels: Partial<Record<RaidId, LevelId>>
   /** 켜 둔 숙제 */
   tasks: string[]
 }

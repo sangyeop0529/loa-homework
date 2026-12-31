@@ -1,5 +1,5 @@
-import { CHARACTER_TASKS, RAIDS } from '../data/tasks'
-import { checkKey, countDone, rosterTasksOf, tasksOf } from '../lib/progress'
+import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
+import { checkKey, countDone, levelOf, rosterTasksOf, tasksOf } from '../lib/progress'
 import type { Checks, Member, Reset, Task } from '../types'
 
 interface Props {
@@ -95,21 +95,26 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
             </thead>
             <tbody>
               {me.characters.map((character) => {
-                const mine = new Set(tasksOf(character).map((task) => task.id))
+                const mine = new Map(tasksOf(character).map((task) => [task.id, task]))
                 return (
                   <tr key={character.id}>
                     <th scope="row">{character.name}</th>
-                    {columns.map((task) => (
-                      <td key={task.id}>
-                        {mine.has(task.id) ? (
-                          <label className="cell">
-                            {checkbox(character.id, task, `${character.name} ${task.name}`)}
-                          </label>
-                        ) : (
-                          <span className="muted">–</span>
-                        )}
-                      </td>
-                    ))}
+                    {columns.map((column) => {
+                      const task = mine.get(column.id)
+                      const raid = RAIDS.find((item) => item.id === column.id)
+                      return (
+                        <td key={column.id}>
+                          {task ? (
+                            <label className="cell">
+                              {checkbox(character.id, task, `${character.name} ${task.name}`)}
+                              {raid && <span className="muted">{LEVEL_NAMES[levelOf(character, raid)]}</span>}
+                            </label>
+                          ) : (
+                            <span className="muted">–</span>
+                          )}
+                        </td>
+                      )
+                    })}
                   </tr>
                 )
               })}
