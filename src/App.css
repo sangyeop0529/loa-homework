@@ -59,12 +59,15 @@ summary::-webkit-details-marker { display: none; }
 .empty { display: grid; justify-items: start; gap: 12px; margin-bottom: 12px; padding: 16px; }
 
 .gold { margin-bottom: 12px; padding: 12px 16px; }
-.gold p { display: flex; justify-content: space-between; }
+.gold p { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.gold p > * { white-space: nowrap; }
+.gold .number { margin-left: auto; }
 .gold .number > strong { color: var(--accent); }
 .raid-row { display: flex; align-items: center; gap: 8px; }
 .raid-row .task { flex: 1; min-width: 0; }
 .raid-row > .number { min-width: 72px; text-align: right; }
 .coin { margin-right: 4px; vertical-align: -2px; }
+.bars { margin-right: 8px; vertical-align: -4px; }
 /* 누르는 영역은 44px, 보이는 크기는 작게 */
 .mode { flex: none; min-width: 44px; padding: 0; font-size: 13px; text-align: center; }
 .party { color: var(--party); }

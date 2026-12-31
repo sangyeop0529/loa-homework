@@ -3,7 +3,7 @@ import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { checkKey, countDone, rosterTasksOf, tasksOf } from '../lib/progress'
 import { isBoundOnly, raidGold, weeklyGold } from '../lib/gold'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
-import GoldIcon from './GoldIcon'
+import { GoldBarsIcon, GoldIcon } from './GoldIcon'
 import ModeButton from './ModeButton'
 
 interface Props {
@@ -94,9 +94,11 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
       {gold.total > 0 && (
         <div className="card gold">
           <p>
-            <strong>이번 주 골드</strong>
+            <strong>
+              <GoldBarsIcon />
+              이번 주 골드
+            </strong>
             <span className="number">
-              <GoldIcon />
               <strong>{format(gold.earned)}</strong> / {format(gold.total)}
             </span>
           </p>
