@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import Entry from './components/Entry'
+import HiddenMembers from './components/HiddenMembers'
 import MyTasks from './components/MyTasks'
 import RaidRecruit from './components/RaidRecruit'
 import RoomPicker from './components/RoomPicker'
@@ -46,7 +47,12 @@ export default function App() {
     )
   }
 
-  const { me, rooms, members } = room
+  const { me, rooms, members, hiddenIds } = room
+  const visible = members.filter((member) => !hiddenIds.includes(member.id))
+  const setHidden = (id: string, hidden: boolean) =>
+    mutate('PATCH', 'member', {
+      hiddenIds: hidden ? [...hiddenIds, id] : hiddenIds.filter((item) => item !== id),
+    })
   const panel = (id: TabId) => (tab === id ? 'panel active' : 'panel')
 
   return (
@@ -85,8 +91,12 @@ export default function App() {
               ) : (
                 // 방을 바꾸면 펼친 항목도 처음 상태로 돌아가게 key를 준다
                 <Fragment key={roomId}>
-                  <RaidRecruit members={members} myId={me.id} checks={checks} />
-                  <RoomStatus members={members} myId={me.id} checks={checks} />
+                  <RaidRecruit members={visible} myId={me.id} checks={checks} />
+                  <RoomStatus members={visible} myId={me.id} checks={checks} onHide={(id) => setHidden(id, true)} />
+                  <HiddenMembers
+                    members={members.filter((member) => hiddenIds.includes(member.id))}
+                    onShow={(id) => setHidden(id, false)}
+                  />
                 </Fragment>
               )}
             </div>

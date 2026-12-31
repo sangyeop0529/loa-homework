@@ -12,6 +12,7 @@ create table if not exists public.members (
   nickname text not null unique,
   pin_hash text, -- 비어 있으면 다음 로그인 때 입력한 PIN으로 새로 정해진다
   roster_tasks text[] not null default '{}',
+  hidden_members uuid[] not null default '{}', -- 내 화면에서 숨긴 멤버
   failed_pins int not null default 0,
   locked_until timestamptz,
   created_at timestamptz not null default now()

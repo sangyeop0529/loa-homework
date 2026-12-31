@@ -8,6 +8,7 @@ export interface MemberRow {
   nickname: string
   pin_hash: string | null
   roster_tasks: string[]
+  hidden_members: string[]
 }
 
 export class DbError extends Error {

@@ -8,7 +8,7 @@ cp .env.example .env.local   # 값 채우기
 npm run dev
 ```
 
-Node.js 20.19 이상이 필요하다. DB는 Supabase SQL Editor에서 `supabase/schema.sql`을 한 번 실행해 만든다. (이미 만든 DB는 `002_`, `003_` 파일 중 아직 실행하지 않은 것을 순서대로 실행)
+Node.js 20.19 이상이 필요하다. DB는 Supabase SQL Editor에서 `supabase/schema.sql`을 한 번 실행해 만든다. (이미 만든 DB는 `002_`~`004_` 파일 중 아직 실행하지 않은 것을 순서대로 실행)
 
 - `src/data/tasks.ts`: 숙제·레이드 목록, 난이도별 최소 전투력 (패치 때 수정)
 - `src/lib/period.ts`: 일일·주간 초기화 기준 계산 (한국 시간 06시)

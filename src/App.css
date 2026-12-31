@@ -82,6 +82,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .room-picker button { flex: 1 0 auto; padding: 0 12px; color: var(--muted); }
 .room-picker button[aria-pressed='true'] { background: var(--line); color: var(--text); font-weight: 700; }
 
+.hide { display: block; margin-left: auto; }
+
 /* 입장과 설정 */
 .entry { display: grid; gap: 16px; align-content: start; max-width: 400px; margin: 0 auto; padding: 15vh 16px 32px; }
 .settings { max-width: 640px; margin: 0 auto; }

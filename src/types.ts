@@ -54,6 +54,8 @@ export interface RoomState {
   /** members가 속한 방. 들어간 방이 없으면 null */
   roomId: string | null
   members: Member[]
+  /** 내 화면에서 숨긴 멤버의 id. 상대에게는 알리지 않는다 */
+  hiddenIds: string[]
   /** 나와 members가 이번 기간에 완료한 숙제의 키 (checkKey) */
   checks: string[]
 }

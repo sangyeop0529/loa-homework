@@ -93,6 +93,7 @@ export const GET = route(async (request) => {
     rooms: rooms.map(({ id, name, invite_code }) => ({ id, name, inviteCode: invite_code })),
     roomId: room?.id ?? null,
     members: members.map(toMember),
+    hiddenIds: me.hidden_members,
     checks: checks.map((check) => `${check.owner_id}:${check.task_id}`),
   }
   return json(state)

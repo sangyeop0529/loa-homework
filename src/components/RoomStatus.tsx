@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { checkKey, weeklyGroups, weeklyProgress } from '../lib/progress'
 import type { Checks, Member } from '../types'
 
@@ -5,10 +6,19 @@ interface Props {
   members: Member[]
   myId: string
   checks: Checks
+  onHide: (id: string) => Promise<unknown>
 }
 
 /** 사람별 주간 진행률. 누르면 캐릭터별로 남은 숙제가 펼쳐진다 */
-export default function RoomStatus({ members, myId, checks }: Props) {
+export default function RoomStatus({ members, myId, checks, onHide }: Props) {
+  const [busy, setBusy] = useState(false)
+
+  const hide = async (id: string) => {
+    setBusy(true)
+    await onHide(id)
+    setBusy(false)
+  }
+
   return (
     <details className="card">
       <summary>
@@ -39,6 +49,17 @@ export default function RoomStatus({ members, myId, checks }: Props) {
                 )
               })}
             </ul>
+            {member.id !== myId && (
+              <button
+                type="button"
+                className="text hide"
+                disabled={busy}
+                aria-label={`${member.nickname} 숨기기`}
+                onClick={() => void hide(member.id)}
+              >
+                숨기기
+              </button>
+            )}
           </details>
         )
       })}
