@@ -9,15 +9,22 @@ create table if not exists public.rooms (
 
 create table if not exists public.members (
   id uuid primary key default gen_random_uuid(),
-  room_id uuid not null references public.rooms on delete cascade,
-  nickname text not null,
+  nickname text not null unique,
   pin_hash text, -- 비어 있으면 다음 로그인 때 입력한 PIN으로 새로 정해진다
   roster_tasks text[] not null default '{}',
   failed_pins int not null default 0,
   locked_until timestamptz,
-  created_at timestamptz not null default now(),
-  unique (room_id, nickname)
+  created_at timestamptz not null default now()
 );
+
+-- 한 사람이 여러 방에 들어갈 수 있다.
+create table if not exists public.room_members (
+  room_id uuid not null references public.rooms on delete cascade,
+  member_id uuid not null references public.members on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (room_id, member_id)
+);
+create index if not exists room_members_member_id on public.room_members (member_id);
 
 create table if not exists public.sessions (
   token_hash text primary key,
@@ -50,13 +57,16 @@ create table if not exists public.checks (
 );
 create index if not exists checks_member_id on public.checks (member_id);
 
--- PIN 5번 연속 실패 시 10분 잠금. 동시에 여러 번 시도해도 횟수가 정확하도록 DB에서 센다.
+-- PIN 5번 연속 실패 시 10분, 그 뒤로는 틀릴 때마다 1시간 잠금.
 create or replace function public.try_pin(target uuid) returns boolean
 language plpgsql set search_path = '' as $$
 begin
   update public.members
-  set failed_pins = case when failed_pins >= 4 then 0 else failed_pins + 1 end,
-      locked_until = case when failed_pins >= 4 then now() + interval '10 minutes' end
+  set failed_pins = failed_pins + 1,
+      locked_until = case
+        when failed_pins >= 5 then now() + interval '1 hour'
+        when failed_pins = 4 then now() + interval '10 minutes'
+      end
   where id = target and (locked_until is null or locked_until <= now());
   return found;
 end $$;
@@ -64,17 +74,20 @@ end $$;
 -- 브라우저에서 직접 접근은 모두 막고 서버(service_role)만 허용한다.
 alter table public.rooms enable row level security;
 alter table public.members enable row level security;
+alter table public.room_members enable row level security;
 alter table public.sessions enable row level security;
 alter table public.characters enable row level security;
 alter table public.checks enable row level security;
 
-revoke all on public.rooms, public.members, public.sessions, public.characters, public.checks from anon, authenticated;
-grant select, insert, update, delete on public.rooms, public.members, public.sessions, public.characters, public.checks to service_role;
+revoke all on public.rooms, public.members, public.room_members, public.sessions, public.characters, public.checks from anon, authenticated;
+grant select, insert, update, delete on public.rooms, public.members, public.room_members, public.sessions, public.characters, public.checks to service_role;
 revoke execute on function public.try_pin(uuid) from public, anon, authenticated;
 grant execute on function public.try_pin(uuid) to service_role;
 
--- 첫 방 만들기. 아래 결과에 나오는 invite_code가 초대 코드다.
-insert into public.rooms (name)
-select '우리 숙제방' where not exists (select 1 from public.rooms);
+-- 방 만들기. 아래 결과에 나오는 invite_code가 초대 코드다.
+insert into public.rooms (name, created_at)
+select name, now() + delay
+from (values ('지인방', interval '0'), ('스트리머방', interval '1 second'), ('길드방', interval '2 seconds')) as new_rooms (name, delay)
+where not exists (select 1 from public.rooms);
 
-select name, invite_code from public.rooms;
+select name, invite_code from public.rooms order by created_at;

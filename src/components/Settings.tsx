@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
 import { autoLevel, levelOf } from '../lib/progress'
-import type { Character, ImportResult, Member, RaidId, Task } from '../types'
+import type { Character, ImportResult, Member, RaidId, Room, Task } from '../types'
 import InstallApp from './InstallApp'
 import RosterImport from './RosterImport'
 
@@ -9,14 +9,15 @@ type Mutate = <T = unknown>(method: string, path: string, body?: object) => Prom
 
 interface Props {
   me: Member
-  inviteCode: string
+  rooms: Room[]
   mutate: Mutate
+  onEnterRoom: (id: string) => void
 }
 
 const flip = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
 
-export default function Settings({ me, inviteCode, mutate }: Props) {
+export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -54,6 +55,15 @@ export default function Settings({ me, inviteCode, mutate }: Props) {
       combatPower: Number(data.get('combatPower') || 0),
     })
     if (saved) form.reset()
+  }
+
+  const enterRoom = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const entered = await save<{ id: string }>('POST', 'room', { code: new FormData(form).get('code') })
+    if (!entered) return
+    form.reset()
+    onEnterRoom(entered.id)
   }
 
   return (
@@ -122,14 +132,43 @@ export default function Settings({ me, inviteCode, mutate }: Props) {
       <InstallApp />
 
       <h2>방</h2>
-      <div className="card roster-row">
-        <span>
-          초대 코드 <strong className="code">{inviteCode}</strong>
-        </span>
-        <button type="button" className="text" disabled={busy} onClick={() => save('DELETE', 'session')}>
-          이 기기에서 나가기
-        </button>
+      <div className="card rooms">
+        <ul className="plain">
+          {rooms.map((room) => (
+            <li key={room.id}>
+              <span>
+                {room.name} <span className="muted code">{room.inviteCode}</span>
+              </span>
+              <button
+                type="button"
+                className="text"
+                disabled={busy}
+                aria-label={`${room.name} 나가기`}
+                onClick={() => {
+                  if (confirm(`${room.name}에서 나갈까요? 내 캐릭터와 체크는 그대로 남아요.`)) {
+                    void save('DELETE', 'room', { id: room.id })
+                  }
+                }}
+              >
+                나가기
+              </button>
+            </li>
+          ))}
+        </ul>
+        <form className="search" onSubmit={enterRoom}>
+          <label>
+            초대 코드로 방 추가
+            <input name="code" maxLength={20} autoCapitalize="characters" autoComplete="off" required />
+          </label>
+          <button className="secondary" disabled={busy}>
+            추가
+          </button>
+        </form>
       </div>
+
+      <button type="button" className="text" disabled={busy} onClick={() => save('DELETE', 'session')}>
+        로그아웃
+      </button>
     </main>
   )
 }

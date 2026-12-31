@@ -5,7 +5,6 @@ declare const process: { env: Record<string, string | undefined> }
 
 export interface MemberRow {
   id: string
-  room_id: string
   nickname: string
   pin_hash: string | null
   roster_tasks: string[]
@@ -52,8 +51,20 @@ async function call(method: string, path: string, query: Record<string, string>,
   return text ? JSON.parse(text) : null
 }
 
+/** Supabase가 한 번에 돌려주는 최대 행 수 */
+const PAGE = 1000
+
 export const db = {
   select: <T>(table: string, query: Record<string, string>): Promise<T[]> => call('GET', table, query),
+  /** 1000행이 넘어도 모두 읽는다. 순서가 바뀌지 않도록 query에 고유한 order가 필요하다 */
+  selectAll: async <T>(table: string, query: Record<string, string> & { order: string }): Promise<T[]> => {
+    const rows: T[] = []
+    for (;;) {
+      const page: T[] = await call('GET', table, { ...query, limit: String(PAGE), offset: String(rows.length) })
+      rows.push(...page)
+      if (page.length < PAGE) return rows
+    }
+  },
   insert: async <T>(table: string, row: object): Promise<T> =>
     (await call('POST', table, {}, row, 'return=representation'))[0],
   upsert: (table: string, row: object, onConflict: string): Promise<void> =>

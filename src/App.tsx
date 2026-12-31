@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Entry from './components/Entry'
 import MyTasks from './components/MyTasks'
 import RaidRecruit from './components/RaidRecruit'
+import RoomPicker from './components/RoomPicker'
 import RoomStatus from './components/RoomStatus'
 import Settings from './components/Settings'
 import { useRoom } from './lib/useRoom'
@@ -14,11 +15,10 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 
 export default function App() {
-  const { status, room, error, refresh, mutate, toggle } = useRoom()
+  const { status, room, roomId, error, refresh, mutate, toggle, selectRoom } = useRoom()
   const [tab, setTab] = useState<TabId>('mine')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const checks = useMemo(() => new Set(room?.checks), [room])
-  const me = room?.members.find((member) => member.id === room.myId)
 
   const enter = async () => {
     setSettingsOpen(false)
@@ -27,7 +27,7 @@ export default function App() {
   }
 
   if (status === 'signedOut') return <Entry onEnter={enter} />
-  if (!room || !me) {
+  if (!room) {
     return (
       <main className="entry">
         {error ? (
@@ -46,13 +46,14 @@ export default function App() {
     )
   }
 
+  const { me, rooms, members } = room
   const panel = (id: TabId) => (tab === id ? 'panel active' : 'panel')
 
   return (
     <div className="app">
       <header>
         <div>
-          <h1>{room.room.name}</h1>
+          <h1>로아 숙제방</h1>
           <p className="muted">{me.nickname} · 수요일 06시 초기화</p>
         </div>
         <button type="button" className="secondary" onClick={() => setSettingsOpen(!settingsOpen)}>
@@ -67,7 +68,7 @@ export default function App() {
       )}
 
       {settingsOpen ? (
-        <Settings me={me} inviteCode={room.room.inviteCode} mutate={mutate} />
+        <Settings me={me} rooms={rooms} mutate={mutate} onEnterRoom={selectRoom} />
       ) : (
         <main className="board">
           <section className={panel('mine')}>
@@ -76,8 +77,17 @@ export default function App() {
           <section className={panel('party')}>
             <h2>같이 가기</h2>
             <div className="stack">
-              <RoomStatus members={room.members} myId={room.myId} checks={checks} />
-              <RaidRecruit members={room.members} checks={checks} />
+              {rooms.length > 1 && <RoomPicker rooms={rooms} selected={roomId} onSelect={selectRoom} />}
+              {rooms.length === 0 ? (
+                <p className="muted">설정에서 초대 코드로 방에 들어가 주세요.</p>
+              ) : roomId !== room.roomId ? (
+                <p className="muted">불러오는 중…</p>
+              ) : (
+                <>
+                  <RoomStatus members={members} myId={me.id} checks={checks} />
+                  <RaidRecruit members={members} checks={checks} />
+                </>
+              )}
             </div>
           </section>
         </main>

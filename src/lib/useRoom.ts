@@ -4,6 +4,23 @@ import { ApiError, api, messageOf } from './api'
 import { checkKey } from './progress'
 
 const POLL_MS = 15_000
+const ROOM_KEY = 'loa-homework:room'
+
+/** 마지막에 본 방. 저장소가 막힌 브라우저에서는 기억하지 않는다 */
+function loadRoomId() {
+  try {
+    return localStorage.getItem(ROOM_KEY)
+  } catch {
+    return null
+  }
+}
+function saveRoomId(id: string) {
+  try {
+    localStorage.setItem(ROOM_KEY, id)
+  } catch {
+    // 기억하지 못해도 방은 바꿀 수 있다
+  }
+}
 
 type Status = 'loading' | 'signedOut' | 'ready'
 
@@ -11,6 +28,9 @@ export function useRoom() {
   const [status, setStatus] = useState<Status>('loading')
   const [room, setRoom] = useState<RoomState | null>(null)
   const [error, setError] = useState('')
+  /** 고른 방. 서버 응답이 오기 전까지는 room.roomId와 다를 수 있다 */
+  const [roomId, setRoomId] = useState(loadRoomId)
+  const wantedRoom = useRef(roomId)
 
   // 체크를 보내는 중에 받은 예전 상태가 화면을 덮어쓰지 않도록, 변경이 있을 때마다 번호를 올린다
   const version = useRef(0)
@@ -30,8 +50,10 @@ export function useRoom() {
   const refresh = useCallback(async () => {
     const started = version.current
     try {
-      const next = await api<RoomState>('GET', 'state')
+      const next = await api<RoomState>('GET', wantedRoom.current ? `state?room=${wantedRoom.current}` : 'state')
       if (started !== version.current) return
+      wantedRoom.current = next.roomId
+      setRoomId(next.roomId)
       setRoom(next)
       setStatus('ready')
       setError('')
@@ -80,6 +102,17 @@ export function useRoom() {
     [fail, refresh],
   )
 
+  const selectRoom = useCallback(
+    (id: string) => {
+      version.current++ // 이전 방의 응답이 늦게 와도 무시한다
+      wantedRoom.current = id
+      setRoomId(id)
+      saveRoomId(id)
+      void refresh()
+    },
+    [refresh],
+  )
+
   const toggle = useCallback(
     (ownerId: string, taskId: string, done: boolean) => {
       const key = checkKey(ownerId, taskId)
@@ -96,5 +129,5 @@ export function useRoom() {
     [mutate],
   )
 
-  return { status, room, error, refresh, mutate, toggle }
+  return { status, room, roomId, error, refresh, mutate, toggle, selectRoom }
 }

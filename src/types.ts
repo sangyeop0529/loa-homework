@@ -40,12 +40,21 @@ export interface Member {
   characters: Character[]
 }
 
+export interface Room {
+  id: string
+  name: string
+  inviteCode: string
+}
+
 /** GET /api/state 응답 */
 export interface RoomState {
-  room: { name: string; inviteCode: string }
-  myId: string
+  me: Member
+  /** 내가 들어가 있는 방 */
+  rooms: Room[]
+  /** members가 속한 방. 들어간 방이 없으면 null */
+  roomId: string | null
   members: Member[]
-  /** 이번 기간에 완료한 숙제의 키 (checkKey) */
+  /** 나와 members가 이번 기간에 완료한 숙제의 키 (checkKey) */
   checks: string[]
 }
 

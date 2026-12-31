@@ -37,7 +37,7 @@ select { padding: 0 6px; }
 .app { max-width: 1200px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom)); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .app > .error { margin-bottom: 12px; }
-.stack { display: grid; gap: 12px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .card { padding: 0 16px; border-radius: 12px; background: var(--card); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
@@ -49,11 +49,10 @@ summary::-webkit-details-marker { display: none; }
 .task { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .task:has(:checked) { color: var(--muted); }
 .roster-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 8px 4px; }
-.card.roster-row { justify-content: space-between; padding: 8px 16px; }
 .empty { display: grid; justify-items: start; gap: 12px; margin-bottom: 12px; padding: 16px; }
 
 /* 같이 가기 */
-.member + .member { border-top: 1px solid var(--line); }
+.member { border-top: 1px solid var(--line); }
 .member summary strong { flex: 0 0 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .member summary > .muted { flex: 0 0 48px; text-align: right; }
 .member[open] { padding-bottom: 8px; }
@@ -62,6 +61,9 @@ progress::-webkit-progress-bar { background: var(--line); }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
 .raid { padding: 12px 16px 4px; }
+.room-picker { display: flex; gap: 4px; overflow-x: auto; }
+.room-picker button { flex: 1 0 auto; padding: 0 12px; color: var(--muted); }
+.room-picker button[aria-pressed='true'] { background: var(--line); color: var(--text); font-weight: 700; }
 
 /* 입장과 설정 */
 .entry { display: grid; gap: 16px; align-content: start; max-width: 400px; margin: 0 auto; padding: 15vh 16px 32px; }
@@ -70,8 +72,9 @@ progress::-moz-progress-bar { background: var(--accent); }
 .title-row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .form { display: grid; gap: 12px; padding: 16px; }
 .flat { padding: 0 0 8px; }
-.form label, .power label, .levels label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
-.form input, .power input, .levels select { font-size: 16px; }
+.rooms { display: grid; gap: 8px; padding: 8px 16px 16px; }
+.form label, .rooms label, .power label, .levels label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+.form input, .rooms input, .power input, .levels select { font-size: 16px; }
 .form .task { display: flex; gap: 12px; color: inherit; font-size: inherit; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 .search, .power { display: flex; align-items: end; gap: 8px; }

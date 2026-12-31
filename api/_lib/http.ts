@@ -41,7 +41,7 @@ export async function readBody(request: Request): Promise<Record<string, unknown
 }
 
 export function readText(value: unknown, label: string, max: number, min = 1): string {
-  const text = typeof value === 'string' ? value.trim() : ''
+  const text = typeof value === 'string' ? value.trim().normalize('NFC') : ''
   if (text.length < min || text.length > max) {
     throw new HttpError(400, `${label}: ${min}~${max}자로 입력해 주세요.`)
   }

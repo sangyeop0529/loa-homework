@@ -7,10 +7,17 @@ interface Props {
   checks: Checks
 }
 
+/** 사람이 이보다 많으면 모집 목록이 먼저 보이도록 접어 둔다 */
+const OPEN_LIMIT = 8
+
 /** 사람별 주간 진행률. 누르면 캐릭터별로 남은 숙제가 펼쳐진다 */
 export default function RoomStatus({ members, myId, checks }: Props) {
   return (
-    <div className="card">
+    <details className="card" open={members.length <= OPEN_LIMIT}>
+      <summary>
+        <strong>이번 주 진행</strong>
+        <span className="muted">{members.length}명</span>
+      </summary>
       {members.map((member) => {
         const { done, total } = weeklyProgress(member, checks)
         return (
@@ -39,6 +46,6 @@ export default function RoomStatus({ members, myId, checks }: Props) {
           </details>
         )
       })}
-    </div>
+    </details>
   )
 }
