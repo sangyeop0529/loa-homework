@@ -1,4 +1,4 @@
-import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS, ROSTER_TASKS, SOLO_LEVEL } from '../data/tasks'
+import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS, PARTY_LEVEL, ROSTER_TASKS, SOLO_LEVEL } from '../data/tasks'
 import type { Character, Checks, LevelId, Member, Raid, Task } from '../types'
 
 /** ownerId는 캐릭터 id, 원정대 공통 숙제는 멤버 id */
@@ -10,6 +10,18 @@ export const autoLevel = (raid: Raid, combatPower: number): LevelId =>
 
 export const levelOf = (character: Character, raid: Raid): LevelId =>
   character.raidLevels[raid.id] ?? autoLevel(raid, character.combatPower)
+
+/** 난이도 때문에 동료나 파티로 정해져 있는지 */
+export const isModeFixed = (character: Character, raid: Raid) => {
+  const level = levelOf(character, raid)
+  return level === SOLO_LEVEL || level === PARTY_LEVEL
+}
+
+/** 동료 모드로 혼자 가는지 */
+export const isSolo = (character: Character, raid: Raid) =>
+  isModeFixed(character, raid)
+    ? levelOf(character, raid) === SOLO_LEVEL
+    : character.soloRaids.includes(raid.id)
 
 /** 캐릭터가 할 숙제: 고른 레이드(난이도 포함) + 켜 둔 숙제 */
 export function tasksOf(character: Character): Task[] {
@@ -63,15 +75,15 @@ export function waitingFor(raid: Raid, members: Member[], checks: Checks) {
         character.raids.includes(raid.id) && !checks.has(checkKey(character.id, raid.id)),
     )
     .sort((a, b) => b.character.combatPower - a.character.combatPower)
-  const inLevel = (id: LevelId) => waiting.filter(({ character }) => levelOf(character, raid) === id)
+  const party = waiting.filter(({ character }) => !isSolo(character, raid))
+  const inLevel = (id: LevelId) => party.filter(({ character }) => levelOf(character, raid) === id)
 
   return {
     groups: raid.levels
-      .filter((level) => level.id !== SOLO_LEVEL)
       .map((level) => ({ level: level.id, waiting: inLevel(level.id) }))
       .filter((group) => group.waiting.length > 0)
       .reverse(),
-    /** 파티가 필요 없어 모집에서 뺀 캐릭터 수 */
-    soloCount: inLevel(SOLO_LEVEL).length,
+    /** 동료 모드로 가서 모집에서 뺀 캐릭터 수 */
+    soloCount: waiting.length - party.length,
   }
 }

@@ -1,4 +1,4 @@
-import { LEVEL_NAMES, RAIDS, SOLO_LEVEL } from '../data/tasks'
+import { LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { waitingFor } from '../lib/progress'
 import type { Character, Checks, LevelId, Member, Raid } from '../types'
 
@@ -62,7 +62,7 @@ export default function RaidRecruit({ members, myId, checks }: Props) {
           <RaidSection group={group} myId={myId} />
         </div>
       ))}
-      {hasSolo && <p className="muted">혼자 도는 {LEVEL_NAMES[SOLO_LEVEL]} 난이도는 표시하지 않아요.</p>}
+      {hasSolo && <p className="muted">동료 모드로 가는 캐릭터는 표시하지 않아요.</p>}
       {others.length > 0 && (
         <details className="card">
           <summary>

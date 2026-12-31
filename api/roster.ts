@@ -2,10 +2,11 @@
  * POST  /api/roster { name } → 그 캐릭터가 속한 원정대의 캐릭터 목록 (저장하지 않음)
  * PATCH /api/roster { names } → 캐릭터를 등록하거나, 이미 있으면 직업·아이템 레벨·전투력만 갱신
  */
-import { CHARACTER_TASKS, MAX_CHARACTERS, defaultIds } from '../src/data/tasks.js'
+import { CHARACTER_TASKS, MAX_CHARACTERS, MAX_GOLD_CHARACTERS, defaultIds } from '../src/data/tasks.js'
 import type { ImportResult, RosterCharacter } from '../src/types.js'
 import { requireMember } from './_lib/auth.js'
 import { db, eq } from './_lib/db.js'
+import { countGold } from './_lib/gold.js'
 import { HttpError, json, readBody, readText, route } from './_lib/http.js'
 import { fetchProfile, fetchSiblings, toNumber } from './_lib/lostark.js'
 
@@ -60,7 +61,16 @@ export const PATCH = route(async (request) => {
     }
     const existing = mine.find((character) => character.name === name)
     if (existing) await db.update('characters', { id: eq(existing.id) }, info)
-    else await db.insert('characters', { member_id: me.id, name, tasks: defaultIds(CHARACTER_TASKS), ...info })
+    else {
+      await db.insert('characters', {
+        member_id: me.id,
+        name,
+        tasks: defaultIds(CHARACTER_TASKS),
+        // 골드 캐릭터 자리가 다 찼으면 귀속 골드만 받는 캐릭터로 넣는다
+        bound_gold: (await countGold(me.id)) >= MAX_GOLD_CHARACTERS,
+        ...info,
+      })
+    }
     result.saved.push(name)
     if (power === null) result.noPower.push(name)
   }

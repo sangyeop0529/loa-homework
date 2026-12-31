@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { CHARACTER_TASKS, LEVEL_NAMES, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
+import { CHARACTER_TASKS, LEVEL_NAMES, MAX_GOLD_CHARACTERS, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
+import { needsGoldPick } from '../lib/gold'
 import { autoLevel, levelOf } from '../lib/progress'
 import type { Character, ImportResult, Member, RaidId, Room, Task } from '../types'
 import InstallApp from './InstallApp'
@@ -9,6 +10,7 @@ type Mutate = <T = unknown>(method: string, path: string, body?: object) => Prom
 
 interface Props {
   me: Member
+  boundIds: string[]
   rooms: Room[]
   mutate: Mutate
   onEnterRoom: (id: string) => void
@@ -17,7 +19,7 @@ interface Props {
 const flip = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
 
-export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
+export default function Settings({ me, boundIds, rooms, mutate, onEnterRoom }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [renamed, setRenamed] = useState(false)
@@ -92,7 +94,17 @@ export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
       </div>
       {notice && <p role="status">{notice}</p>}
       {me.characters.map((character) => (
-        <CharacterCard key={character.id} character={character} busy={busy} save={save} />
+        <CharacterCard
+          key={character.id}
+          character={character}
+          goldPick={
+            needsGoldPick(me)
+              ? { on: !boundIds.includes(character.id), full: me.characters.length - boundIds.length >= MAX_GOLD_CHARACTERS }
+              : null
+          }
+          busy={busy}
+          save={save}
+        />
       ))}
 
       <details className="card" open={me.characters.length === 0}>
@@ -205,11 +217,13 @@ export default function Settings({ me, rooms, mutate, onEnterRoom }: Props) {
 
 interface CardProps {
   character: Character
+  /** 골드 캐릭터 지정 상태. 6개 이하로 등록했으면 고를 필요가 없어 null */
+  goldPick: { on: boolean; full: boolean } | null
   busy: boolean
   save: Mutate
 }
 
-function CharacterCard({ character, busy, save }: CardProps) {
+function CharacterCard({ character, goldPick, busy, save }: CardProps) {
   const { id, name, job, itemLevel, combatPower, raids, raidLevels, tasks } = character
   const pickedRaids = RAIDS.filter((raid) => raids.includes(raid.id))
 
@@ -266,6 +280,21 @@ function CharacterCard({ character, busy, save }: CardProps) {
               </label>
             ))}
           </div>
+        )}
+        {goldPick && (
+          <>
+            <p className="muted">골드 ({MAX_GOLD_CHARACTERS}캐릭까지 지정, 나머지는 전부 귀속)</p>
+            <div className="chips">
+              <button
+                type="button"
+                aria-pressed={goldPick.on}
+                disabled={busy || (!goldPick.on && goldPick.full)}
+                onClick={() => void save('PATCH', 'character', { id, boundGold: goldPick.on })}
+              >
+                골드 캐릭터
+              </button>
+            </div>
+          </>
         )}
         <p className="muted">표시할 숙제</p>
         <Chips

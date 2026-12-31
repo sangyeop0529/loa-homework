@@ -23,6 +23,8 @@ interface CharacterRow {
   combat_power: number
   raids: RaidId[]
   raid_levels: Character['raidLevels']
+  solo_raids: RaidId[]
+  bound_gold: boolean
   tasks: string[]
 }
 
@@ -58,7 +60,7 @@ export const GET = route(async (request) => {
   const people = oneOf([...new Set([me.id, ...members.map((member) => member.id)])])
   const [characters, checks] = await Promise.all([
     db.selectAll<CharacterRow>('characters', {
-      select: 'id,member_id,name,job,item_level,combat_power,raids,raid_levels,tasks',
+      select: 'id,member_id,name,job,item_level,combat_power,raids,raid_levels,solo_raids,bound_gold,tasks',
       member_id: people,
       order: 'created_at,id',
     }),
@@ -76,7 +78,7 @@ export const GET = route(async (request) => {
     rosterTasks: member.roster_tasks,
     characters: characters
       .filter((character) => character.member_id === member.id)
-      .map(({ id, name, job, item_level, combat_power, raids, raid_levels, tasks }) => ({
+      .map(({ id, name, job, item_level, combat_power, raids, raid_levels, solo_raids, tasks }) => ({
         id,
         name,
         job,
@@ -84,6 +86,7 @@ export const GET = route(async (request) => {
         combatPower: Number(combat_power),
         raids,
         raidLevels: raid_levels,
+        soloRaids: solo_raids,
         tasks,
       })),
   })
@@ -94,6 +97,7 @@ export const GET = route(async (request) => {
     roomId: room?.id ?? null,
     members: members.map(toMember),
     hiddenIds: me.hidden_members,
+    boundIds: characters.filter((row) => row.member_id === me.id && row.bound_gold).map((row) => row.id),
     checks: checks.map((check) => `${check.owner_id}:${check.task_id}`),
   }
   return json(state)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { RoomState } from '../types'
+import type { RaidId, RoomState } from '../types'
 import { ApiError, api, messageOf } from './api'
 import { checkKey } from './progress'
 
@@ -129,5 +129,22 @@ export function useRoom() {
     [mutate],
   )
 
-  return { status, room, roomId, error, refresh, mutate, toggle, selectRoom }
+  /** 레이드를 동료(solo)로 갈지 파티로 갈지 바꾼다 */
+  const setSolo = useCallback(
+    (characterId: string, raidId: RaidId, solo: boolean) => {
+      const character = room?.me.characters.find((item) => item.id === characterId)
+      if (!character) return
+      const others = character.soloRaids.filter((id) => id !== raidId)
+      const soloRaids = solo ? [...others, raidId] : others
+      const apply = <T extends { characters: { id: string }[] }>(member: T): T => ({
+        ...member,
+        characters: member.characters.map((item) => (item.id === characterId ? { ...item, soloRaids } : item)),
+      })
+      setRoom((prev) => prev && { ...prev, me: apply(prev.me), members: prev.members.map(apply) })
+      void mutate('PATCH', 'character', { id: characterId, soloRaids })
+    },
+    [mutate, room],
+  )
+
+  return { status, room, roomId, error, refresh, mutate, toggle, setSolo, selectRoom }
 }

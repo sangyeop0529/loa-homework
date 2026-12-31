@@ -1,11 +1,12 @@
 /**
  * POST   /api/character { name, job, combatPower } → 직접 추가
- * PATCH  /api/character { id, combatPower?, raids?, raidLevels?, tasks? } → 수정
+ * PATCH  /api/character { id, combatPower?, raids?, raidLevels?, soloRaids?, boundGold?, tasks? } → 수정
  * DELETE /api/character { id } → 삭제
  */
-import { CHARACTER_TASKS, MAX_CHARACTERS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
+import { CHARACTER_TASKS, MAX_CHARACTERS, MAX_GOLD_CHARACTERS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
 import { requireMember } from './_lib/auth.js'
 import { DbError, db, eq } from './_lib/db.js'
+import { countGold } from './_lib/gold.js'
 import { HttpError, json, readBody, readId, readIds, readText, route } from './_lib/http.js'
 
 export const config = { regions: ['icn1'] }
@@ -40,7 +41,8 @@ export const POST = route(async (request) => {
   const mine = await db.select('characters', { select: 'id', member_id: eq(me.id) })
   if (mine.length >= MAX_CHARACTERS) throw new HttpError(409, `캐릭터는 ${MAX_CHARACTERS}개까지 등록할 수 있어요.`)
   try {
-    await db.insert('characters', row)
+    // 골드 캐릭터 자리가 다 찼으면 귀속 골드만 받는 캐릭터로 넣는다
+    await db.insert('characters', { ...row, bound_gold: (await countGold(me.id)) >= MAX_GOLD_CHARACTERS })
   } catch (error) {
     if (error instanceof DbError && error.code === '23505') throw new HttpError(409, '이미 등록한 캐릭터예요.')
     throw error
@@ -56,6 +58,14 @@ export const PATCH = route(async (request) => {
   if (body.combatPower !== undefined) row.combat_power = readPower(body.combatPower)
   if (body.raids !== undefined) row.raids = readIds(body.raids, RAIDS, MAX_RAIDS)
   if (body.raidLevels !== undefined) row.raid_levels = readLevels(body.raidLevels)
+  if (body.soloRaids !== undefined) row.solo_raids = readIds(body.soloRaids, RAIDS)
+  if (body.boundGold !== undefined) {
+    if (typeof body.boundGold !== 'boolean') throw new HttpError(400, '잘못된 요청이에요.')
+    if (!body.boundGold && (await countGold(me.id, id)) >= MAX_GOLD_CHARACTERS) {
+      throw new HttpError(409, `골드 캐릭터는 ${MAX_GOLD_CHARACTERS}개까지 지정할 수 있어요.`)
+    }
+    row.bound_gold = body.boundGold
+  }
   if (body.tasks !== undefined) row.tasks = readIds(body.tasks, CHARACTER_TASKS)
   if (Object.keys(row).length === 0) throw new HttpError(400, '잘못된 요청이에요.')
   const updated = await db.update('characters', { id: eq(id), member_id: eq(me.id) }, row)

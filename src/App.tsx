@@ -16,7 +16,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 
 export default function App() {
-  const { status, room, roomId, error, refresh, mutate, toggle, selectRoom } = useRoom()
+  const { status, room, roomId, error, refresh, mutate, toggle, setSolo, selectRoom } = useRoom()
   const [tab, setTab] = useState<TabId>('mine')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const checks = useMemo(() => new Set(room?.checks), [room])
@@ -47,7 +47,7 @@ export default function App() {
     )
   }
 
-  const { me, rooms, members, hiddenIds } = room
+  const { me, rooms, members, hiddenIds, boundIds } = room
   const visible = members.filter((member) => !hiddenIds.includes(member.id))
   const setHidden = (id: string, hidden: boolean) =>
     mutate('PATCH', 'member', {
@@ -74,11 +74,18 @@ export default function App() {
       )}
 
       {settingsOpen ? (
-        <Settings me={me} rooms={rooms} mutate={mutate} onEnterRoom={selectRoom} />
+        <Settings me={me} boundIds={boundIds} rooms={rooms} mutate={mutate} onEnterRoom={selectRoom} />
       ) : (
         <main className="board">
           <section className={panel('mine')}>
-            <MyTasks me={me} checks={checks} onToggle={toggle} onOpenSettings={() => setSettingsOpen(true)} />
+            <MyTasks
+              me={me}
+              boundIds={boundIds}
+              checks={checks}
+              onToggle={toggle}
+              onSetSolo={setSolo}
+              onOpenSettings={() => setSettingsOpen(true)}
+            />
           </section>
           <section className={panel('party')}>
             <h2>같이 가기</h2>

@@ -17,7 +17,7 @@ export interface Task {
 export interface Raid extends Task {
   id: RaidId
   /** 쉬운 난이도부터 */
-  levels: { id: LevelId; minPower: number }[]
+  levels: { id: LevelId; minPower: number; gold: { total: number; tradable: number } }[]
 }
 
 export interface Character {
@@ -31,6 +31,8 @@ export interface Character {
   raids: RaidId[]
   /** 직접 고른 난이도. 없는 레이드는 전투력에 맞춰 자동으로 정한다 */
   raidLevels: Partial<Record<RaidId, LevelId>>
+  /** 동료 모드로 갈 레이드. 없으면 파티 */
+  soloRaids: RaidId[]
   /** 켜 둔 숙제 */
   tasks: string[]
 }
@@ -58,6 +60,8 @@ export interface RoomState {
   members: Member[]
   /** 내 화면에서 숨긴 멤버의 id. 상대에게는 알리지 않는다 */
   hiddenIds: string[]
+  /** 내 캐릭터 중 골드 캐릭터로 지정하지 않은 것. 나에게만 보낸다 */
+  boundIds: string[]
   /** 나와 members가 이번 기간에 완료한 숙제의 키 (checkKey) */
   checks: string[]
 }

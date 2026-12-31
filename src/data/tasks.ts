@@ -7,10 +7,15 @@ export const LEVEL_NAMES: Record<LevelId, string> = {
   master: '마스터',
   nightmare: '나이트메어',
 }
-/** 동료 모드로만 갈 수 있어 파티를 모으지 않는 난이도 */
+/** 동료 모드로만 갈 수 있는 난이도 */
 export const SOLO_LEVEL: LevelId = 'normal'
+/** 파티로만 갈 수 있는 난이도 */
+export const PARTY_LEVEL: LevelId = 'nightmare'
 
-/** minPower는 최소 전투력 (2026-12-30 기준) */
+/**
+ * 2026-12-30 업데이트 기준. minPower는 최소 전투력.
+ * gold는 1·2관문 합계이고 tradable은 파티로 갔을 때 거래 가능한 골드. 더보기 비용은 빼지 않았다.
+ */
 export const RAIDS: Raid[] = [
   {
     id: 'belgardin',
@@ -18,10 +23,10 @@ export const RAIDS: Raid[] = [
     short: '벨가르딘',
     reset: 'weekly',
     levels: [
-      { id: 'normal', minPower: 2000 },
-      { id: 'hard', minPower: 3400 },
-      { id: 'master', minPower: 5700 },
-      { id: 'nightmare', minPower: 8800 },
+      { id: 'normal', minPower: 2000, gold: { total: 40000, tradable: 0 } },
+      { id: 'hard', minPower: 3400, gold: { total: 50000, tradable: 25000 } },
+      { id: 'master', minPower: 5700, gold: { total: 62000, tradable: 46500 } },
+      { id: 'nightmare', minPower: 8800, gold: { total: 75000, tradable: 75000 } },
     ],
   },
   {
@@ -30,10 +35,10 @@ export const RAIDS: Raid[] = [
     short: '세르카',
     reset: 'weekly',
     levels: [
-      { id: 'normal', minPower: 1250 },
-      { id: 'hard', minPower: 2650 },
-      { id: 'master', minPower: 4400 },
-      { id: 'nightmare', minPower: 6900 },
+      { id: 'normal', minPower: 1250, gold: { total: 30000, tradable: 0 } },
+      { id: 'hard', minPower: 2650, gold: { total: 42000, tradable: 10500 } },
+      { id: 'master', minPower: 4400, gold: { total: 50000, tradable: 25000 } },
+      { id: 'nightmare', minPower: 6900, gold: { total: 64000, tradable: 48000 } },
     ],
   },
   {
@@ -42,15 +47,17 @@ export const RAIDS: Raid[] = [
     short: '성당',
     reset: 'weekly',
     levels: [
-      { id: 'normal', minPower: 1000 },
-      { id: 'hard', minPower: 2350 },
-      { id: 'master', minPower: 3900 },
+      { id: 'normal', minPower: 1000, gold: { total: 30000, tradable: 0 } },
+      { id: 'hard', minPower: 2350, gold: { total: 40000, tradable: 0 } },
+      { id: 'master', minPower: 3900, gold: { total: 50000, tradable: 0 } },
     ],
   },
 ]
 export const MAX_RAIDS = 2
 /** 한 사람이 등록할 수 있는 캐릭터 수 */
 export const MAX_CHARACTERS = 8
+/** 거래 가능한 골드를 받도록 지정할 수 있는 캐릭터 수 */
+export const MAX_GOLD_CHARACTERS = 6
 
 /** 레이드를 뺀 캐릭터별 숙제 */
 export const CHARACTER_TASKS: Task[] = [
