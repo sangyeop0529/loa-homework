@@ -119,11 +119,12 @@ summary + .raid { padding-top: 0; }
 /* 난이도 이름 아래의 최소 전투력. 마름모 너비만큼 들여 쓴다 */
 .cut { display: block; margin-left: 17px; }
 .fold > summary:has(.cut) { min-height: 60px; }
-/* 난이도를 펼친 목록: 사람 이름 아래에 캐릭터를 한 줄씩 */
-.power-label { text-align: right; }
-.person { padding: 10px 0; }
-.person + .person { border-top: 1px solid var(--line); }
+/* 난이도를 펼친 목록: 왼쪽에 사람, 오른쪽에 캐릭터를 한 줄씩. 내 것은 배경으로 구분한다 */
+.person { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 8px; margin: 0 -8px; padding: 6px 8px; }
+.person > strong { padding: 4px 0; overflow-wrap: anywhere; }
 .person li { flex-wrap: nowrap; min-height: 32px; }
+.person li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mine { border-radius: 8px; background: rgb(255 255 255 / 0.05); }
 .number { flex: none; font-variant-numeric: tabular-nums; }
 /* 최소 전투력보다 낮은 캐릭터 */
 .under { color: var(--urgent); }

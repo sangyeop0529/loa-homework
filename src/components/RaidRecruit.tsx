@@ -96,13 +96,9 @@ function RaidSection({ group, myId }: { group: RaidGroup; myId: string }) {
               </span>
               <span className="muted">{count > 0 ? `${partners.length}명 · ${count}캐릭` : '나만 남음'}</span>
             </summary>
-            <p className="muted power-label">전투력</p>
             {people.map(({ member, characters }) => (
-              <div key={member.id} className="person">
-                <strong>
-                  {member.nickname}
-                  {member.id === myId && <span className="muted"> 나</span>}
-                </strong>
+              <div key={member.id} className={member.id === myId ? 'person mine' : 'person'}>
+                <strong>{member.id === myId ? '나' : member.nickname}</strong>
                 <ul className="plain">
                   {characters.map(({ id: characterId, name, job, combatPower }) => (
                     <li key={characterId}>
