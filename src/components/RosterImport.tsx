@@ -45,7 +45,7 @@ export default function RosterImport({ registered, busy, onImport }: Props) {
     <div className="form flat">
       <form className="search" onSubmit={search}>
         <label>
-          내 캐릭터명 아무거나 하나
+          내 캐릭터명 하나만 넣으면 원정대 전체를 찾아요
           <input name="main" maxLength={12} autoComplete="off" required />
         </label>
         <button className={roster.length > 0 ? 'secondary' : 'primary'} disabled={searching}>

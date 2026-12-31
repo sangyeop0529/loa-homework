@@ -55,7 +55,7 @@ export const RAIDS: Raid[] = [
 ]
 export const MAX_RAIDS = 2
 /** 한 사람이 등록할 수 있는 캐릭터 수 */
-export const MAX_CHARACTERS = 8
+export const MAX_CHARACTERS = 20
 /** 거래 가능한 골드를 받도록 지정할 수 있는 캐릭터 수 */
 export const MAX_GOLD_CHARACTERS = 6
 
