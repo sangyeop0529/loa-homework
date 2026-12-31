@@ -24,7 +24,12 @@ const raidOf = (task: Task) => RAIDS.find((raid) => raid.id === task.id)
 
 export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
   const rosterTasks = rosterTasksOf(me)
-  const gold = weeklyGold(me, boundIds, checks)
+  const { all, earned } = weeklyGold(me, boundIds, checks)
+  const goldRows = [
+    { label: '전체 골드', got: earned.total, max: all.total },
+    { label: '거래 골드', got: earned.tradable, max: all.tradable },
+    { label: '귀속 골드', got: earned.total - earned.tradable, max: all.total - all.tradable },
+  ]
   const goldOf = (character: Character, raid: Raid) =>
     format(raidGold(character, raid, isBoundOnly(me, boundIds, character.id)).total)
   /** 방금 주간 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
@@ -91,20 +96,22 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
     <>
       <h2>내 숙제</h2>
 
-      {gold.total > 0 && (
+      {all.total > 0 && (
         <div className="card gold">
-          <p>
-            <strong>
-              <GoldBarsIcon />
-              이번 주 골드
-            </strong>
-            <span className="number">
-              <strong>{format(gold.earned)}</strong> / {format(gold.total)}
-            </span>
-          </p>
-          <p className="muted">
-            전체 중 거래 {format(gold.tradable)} · 귀속 {format(gold.total - gold.tradable)}
-          </p>
+          <strong>
+            <GoldBarsIcon />
+            이번 주 골드
+          </strong>
+          <dl>
+            {goldRows.map(({ label, got, max }) => (
+              <div key={label}>
+                <dt className="muted">{label}</dt>
+                <dd className="number">
+                  <strong>{format(got)}</strong> / {format(max)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
 

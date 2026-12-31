@@ -59,9 +59,9 @@ summary::-webkit-details-marker { display: none; }
 .empty { display: grid; justify-items: start; gap: 12px; margin-bottom: 12px; padding: 16px; }
 
 .gold { margin-bottom: 12px; padding: 12px 16px; }
-.gold p { display: flex; flex-wrap: wrap; justify-content: space-between; }
-.gold p > * { white-space: nowrap; }
-.gold .number { margin-left: auto; }
+.gold dl { display: grid; gap: 4px; margin: 8px 0 0; }
+.gold dl > div { display: flex; align-items: baseline; justify-content: space-between; }
+.gold dd { margin: 0; }
 .gold .number > strong { color: var(--accent); }
 .raid-row { display: flex; align-items: center; gap: 8px; }
 .raid-row .task { flex: 1; min-width: 0; }
@@ -163,6 +163,8 @@ progress::-moz-progress-bar { background: var(--accent); }
   .app { padding: 32px 24px; }
   .board { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
   .panel > h2 { margin-bottom: 12px; }
+  .gold dl { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  .gold dl > div { display: block; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 4px; border-bottom: 1px solid var(--line); text-align: center; }
   thead th { height: 44px; color: var(--muted); font-size: 13px; font-weight: 400; }

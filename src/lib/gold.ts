@@ -22,17 +22,21 @@ export function raidGold(character: Character, raid: Raid, boundOnly: boolean): 
   return { total: gold.total, tradable: boundOnly || isSolo(character, raid) ? 0 : gold.tradable }
 }
 
-/** 이번 주 고른 레이드의 골드 합계와 지금까지 받은 골드 */
+/** 이번 주 고른 레이드의 골드: 받을 전체(all)와 지금까지 받은 것(earned) */
 export function weeklyGold(me: Member, boundIds: string[], checks: Checks) {
-  const sum = { earned: 0, total: 0, tradable: 0 }
+  const all: Gold = { total: 0, tradable: 0 }
+  const earned: Gold = { total: 0, tradable: 0 }
+  const add = (sum: Gold, gold: Gold) => {
+    sum.total += gold.total
+    sum.tradable += gold.tradable
+  }
   for (const character of me.characters) {
     const boundOnly = isBoundOnly(me, boundIds, character.id)
     for (const raid of RAIDS.filter((item) => character.raids.includes(item.id))) {
       const gold = raidGold(character, raid, boundOnly)
-      sum.total += gold.total
-      sum.tradable += gold.tradable
-      if (checks.has(checkKey(character.id, raid.id))) sum.earned += gold.total
+      add(all, gold)
+      if (checks.has(checkKey(character.id, raid.id))) add(earned, gold)
     }
   }
-  return sum
+  return { all, earned }
 }
