@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { checkKey, countDone, isWeekDone, rosterTasksOf, tasksOf } from '../lib/progress'
 import { isBoundOnly, raidGold, weeklyGold } from '../lib/gold'
+import { weeklyDeadline } from '../lib/period'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
+import Deadline from './Deadline'
 import { GoldBarsIcon } from './GoldIcon'
 import ModeButton from './ModeButton'
 
@@ -24,6 +26,9 @@ const raidOf = (task: Task) => RAIDS.find((raid) => raid.id === task.id)
 
 export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
   const rosterTasks = rosterTasksOf(me)
+  // 15초마다 새로 그려지므로 그때의 시각을 쓴다
+  const now = Date.now()
+  const deadline = weeklyDeadline(now)
   const { all, earned } = weeklyGold(me, boundIds, checks)
   const goldRows = [
     { label: '전체 골드', got: earned.total, max: all.total },
@@ -76,7 +81,8 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
     const { done, total } = countDone(ownerId, tasks, checks)
     if (total === 0) return null
     const weekDone = isWeekDone(ownerId, tasks, checks)
-    const state = !weekDone ? '' : justDone === ownerId ? ' done just-done' : ' done'
+    const late = deadline === 'urgent' && !weekDone && tasks.some((task) => task.reset === 'weekly')
+    const state = late ? ' late' : !weekDone ? '' : justDone === ownerId ? ' done just-done' : ' done'
     const status = done === total ? '완료' : weekDone ? '주간 완료' : `${done} / ${total}`
     return (
       <details key={ownerId} className={`card${state}`} open={done < total}>
@@ -95,6 +101,10 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
   return (
     <>
       <h2>내 숙제</h2>
+
+      {deadline && (
+        <Deadline me={me} checks={checks} level={deadline} now={now} gold={all.total - earned.total} />
+      )}
 
       {all.total > 0 && (
         <div className="card gold">
@@ -145,9 +155,14 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
             <tbody>
               {me.characters.map((character) => {
                 const tasks = tasksOf(character)
+                const rowState = isWeekDone(character.id, tasks, checks)
+                  ? 'done'
+                  : deadline === 'urgent' && tasks.some((task) => task.reset === 'weekly')
+                    ? 'late'
+                    : undefined
                 const mine = new Map(tasks.map((task) => [task.id, task]))
                 return (
-                  <tr key={character.id} className={isWeekDone(character.id, tasks, checks) ? 'done' : undefined}>
+                  <tr key={character.id} className={rowState}>
                     <th scope="row">{character.name}</th>
                     {columns.map((column) => {
                       const task = mine.get(column.id)

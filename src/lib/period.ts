@@ -16,3 +16,16 @@ export function periodKey(reset: Reset, now: number): string {
   }
   return `${reset}:${day.toISOString().slice(0, 10)}`
 }
+
+/** 다음 주간 초기화(수요일 06시)까지 남은 시간(ms) */
+export function untilWeeklyReset(now: number): number {
+  const [, wednesday] = periodKey('weekly', now).split(':')
+  return Date.parse(wednesday) + (7 * 24 - 3) * HOUR - now
+}
+
+/** 초기화가 가까운 정도. 월요일 06시부터 soon, 화요일 06시부터 urgent */
+export function weeklyDeadline(now: number): 'soon' | 'urgent' | null {
+  const left = untilWeeklyReset(now)
+  if (left <= 24 * HOUR) return 'urgent'
+  return left <= 48 * HOUR ? 'soon' : null
+}

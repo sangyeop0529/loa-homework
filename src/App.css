@@ -15,6 +15,8 @@
   --master: #c49bff;
   --nightmare: #ff8d78;
   --danger: #ffb4a8;
+  --soon: #ffb066;
+  --urgent: #ff7365;
 }
 
 * { box-sizing: border-box; }
@@ -80,6 +82,17 @@ button.mode > span { display: inline-block; padding: 3px 9px; border: 1px solid;
 [data-level='master']::before { background: var(--master); }
 [data-level='nightmare']::before { background: var(--nightmare); }
 
+/* 월·화에 주간 숙제가 남았을 때 */
+.deadline { margin-bottom: 12px; padding: 12px 16px; background: color-mix(in srgb, var(--soon) 14%, var(--card)); box-shadow: inset 0 0 0 1px var(--soon); }
+.deadline > strong { color: var(--soon); font-size: 20px; }
+.deadline > p { text-wrap: balance; }
+.deadline.urgent { background: color-mix(in srgb, var(--urgent) 18%, var(--card)); box-shadow: inset 0 0 0 2px var(--urgent); animation: alarm 0.9s ease-out; }
+.deadline.urgent > strong, tr.late th { color: var(--urgent); }
+.card.late { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urgent) 60%, transparent); }
+@keyframes alarm {
+  30% { box-shadow: inset 0 0 0 3px var(--urgent), 0 0 24px color-mix(in srgb, var(--urgent) 60%, transparent); }
+}
+
 /* 주간 숙제를 다 끝낸 캐릭터 */
 .card.done { box-shadow: inset 0 0 0 1px rgb(227 192 120 / 0.4); }
 .done .status, tr.done th { color: var(--accent); }
@@ -88,7 +101,7 @@ button.mode > span { display: inline-block; padding: 3px 9px; border: 1px solid;
   30% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 20px rgb(227 192 120 / 0.55); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .just-done { animation: none; }
+  .just-done, .deadline.urgent { animation: none; }
 }
 
 /* 같이 가기 */
