@@ -15,8 +15,9 @@ export const levelOf = (character: Character, raid: Raid): LevelId =>
 export function tasksOf(character: Character): Task[] {
   return [
     ...RAIDS.filter((raid) => character.raids.includes(raid.id)).map((raid) => {
-      const level = LEVEL_NAMES[levelOf(character, raid)]
-      return { ...raid, name: `${raid.name} ${level}`, short: `${raid.short} ${level}` }
+      const level = levelOf(character, raid)
+      const levelName = LEVEL_NAMES[level]
+      return { ...raid, level, name: `${raid.name} ${levelName}`, short: `${raid.short} ${levelName}` }
     }),
     ...CHARACTER_TASKS.filter((task) => character.tasks.includes(task.id)),
   ]

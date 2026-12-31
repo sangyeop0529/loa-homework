@@ -89,7 +89,7 @@ function RaidSection({ group, myId }: { group: RaidGroup; myId: string }) {
         return (
           <details key={id} className="fold">
             <summary>
-              {LEVEL_NAMES[id]}
+              <span data-level={id}>{LEVEL_NAMES[id]}</span>
               <span className="muted">{count > 0 ? `${partners.length}명 · ${count}캐릭` : '나만 남음'}</span>
             </summary>
             <p className="muted power-label">전투력</p>

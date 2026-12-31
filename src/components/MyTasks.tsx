@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
-import { checkKey, countDone, levelOf, rosterTasksOf, tasksOf } from '../lib/progress'
+import { checkKey, countDone, rosterTasksOf, tasksOf } from '../lib/progress'
 import type { Checks, Member, Task } from '../types'
 
 interface Props {
@@ -14,23 +15,31 @@ const COLUMNS: Task[] = [QUEST, ...RAIDS, ...OTHER_TASKS]
 
 export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props) {
   const rosterTasks = rosterTasksOf(me)
+  /** 방금 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
+  const [justDone, setJustDone] = useState('')
   // 아무 캐릭터도 안 하는 숙제는 표에서 뺀다
   const columns = COLUMNS.filter((column) =>
     me.characters.some((character) => tasksOf(character).some((task) => task.id === column.id)),
   )
 
-  const checkbox = (ownerId: string, task: Task, label?: string) => (
+  const toggle = (ownerId: string, tasks: Task[], task: Task, checked: boolean) => {
+    const { done, total } = countDone(ownerId, tasks, checks)
+    setJustDone(checked && done === total - 1 ? ownerId : '')
+    onToggle(ownerId, task.id, checked)
+  }
+
+  const checkbox = (ownerId: string, tasks: Task[], task: Task, label?: string) => (
     <input
       type="checkbox"
       aria-label={label}
       checked={checks.has(checkKey(ownerId, task.id))}
-      onChange={(event) => onToggle(ownerId, task.id, event.target.checked)}
+      onChange={(event) => toggle(ownerId, tasks, task, event.target.checked)}
     />
   )
 
-  const labeled = (ownerId: string, task: Task) => (
+  const labeled = (ownerId: string, tasks: Task[], task: Task) => (
     <label key={task.id} className="task">
-      {checkbox(ownerId, task)}
+      {checkbox(ownerId, tasks, task)}
       <span>{task.name}</span>
       {task.reset === 'daily' && <span className="muted">매일</span>}
     </label>
@@ -40,13 +49,14 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
   const card = (ownerId: string, title: string, tasks: Task[]) => {
     const { done, total } = countDone(ownerId, tasks, checks)
     if (total === 0) return null
+    const state = done < total ? '' : justDone === ownerId ? ' done just-done' : ' done'
     return (
-      <details key={ownerId} className="card" open={done < total}>
+      <details key={ownerId} className={`card${state}`} open={done < total}>
         <summary>
           <strong>{title}</strong>
-          <span className="muted">{done < total ? `${done} / ${total}` : '완료'}</span>
+          <span className="muted status">{done < total ? `${done} / ${total}` : '완료'}</span>
         </summary>
-        {tasks.map((task) => labeled(ownerId, task))}
+        {tasks.map((task) => labeled(ownerId, tasks, task))}
       </details>
     )
   }
@@ -84,19 +94,20 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
             </thead>
             <tbody>
               {me.characters.map((character) => {
-                const mine = new Map(tasksOf(character).map((task) => [task.id, task]))
+                const tasks = tasksOf(character)
+                const mine = new Map(tasks.map((task) => [task.id, task]))
+                const { done, total } = countDone(character.id, tasks, checks)
                 return (
-                  <tr key={character.id}>
+                  <tr key={character.id} className={total > 0 && done === total ? 'done' : undefined}>
                     <th scope="row">{character.name}</th>
                     {columns.map((column) => {
                       const task = mine.get(column.id)
-                      const raid = RAIDS.find((item) => item.id === column.id)
                       return (
                         <td key={column.id}>
                           {task && (
                             <label className="cell">
-                              {checkbox(character.id, task, `${character.name} ${task.name}`)}
-                              {raid && <span className="muted">{LEVEL_NAMES[levelOf(character, raid)]}</span>}
+                              {checkbox(character.id, tasks, task, `${character.name} ${task.name}`)}
+                              {task.level && <span className="muted">{LEVEL_NAMES[task.level]}</span>}
                             </label>
                           )}
                         </td>
@@ -111,7 +122,7 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
         {rosterTasks.length > 0 && (
           <div className="roster-row">
             <strong>원정대 공통</strong>
-            {rosterTasks.map((task) => labeled(me.id, task))}
+            {rosterTasks.map((task) => labeled(me.id, rosterTasks, task))}
           </div>
         )}
       </div>

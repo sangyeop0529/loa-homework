@@ -8,6 +8,8 @@ export interface Task {
   /** PC 표 머리글에 쓰는 짧은 이름 */
   short: string
   reset: Reset
+  /** 레이드일 때 갈 난이도 */
+  level?: LevelId
   /** 새로 만들 때 켜 둘 숙제 */
   defaultOn?: boolean
 }

@@ -1,4 +1,4 @@
-/* 원칙: 글자는 20 / 16 / 13px 세 가지, 파란색은 체크와 가장 중요한 버튼에만 */
+/* 원칙: 글자는 20 / 16 / 13px 세 가지, 금색은 체크·진행률·완료와 가장 중요한 버튼에만 */
 :root {
   color-scheme: dark;
   --bg: #12141a;
@@ -7,7 +7,11 @@
   --border: #5b6275;
   --text: #eef0f5;
   --muted: #a3a9b8;
-  --accent: #8fb0ff;
+  --accent: #e3c078;
+  --normal: #8b92a3;
+  --hard: #7fb4ff;
+  --master: #c49bff;
+  --nightmare: #ff8d78;
   --danger: #ffb4a8;
 }
 
@@ -51,6 +55,23 @@ summary::-webkit-details-marker { display: none; }
 .task:has(:checked) { color: var(--muted); }
 .roster-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 8px 4px; }
 .empty { display: grid; justify-items: start; gap: 12px; margin-bottom: 12px; padding: 16px; }
+
+/* 난이도 앞의 작은 마름모. 색은 거들 뿐이고 글자로도 구분된다 */
+[data-level]::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 2px; background: var(--normal); rotate: 45deg; }
+[data-level='hard']::before { background: var(--hard); }
+[data-level='master']::before { background: var(--master); }
+[data-level='nightmare']::before { background: var(--nightmare); }
+
+/* 숙제를 다 끝낸 캐릭터 */
+.card.done { box-shadow: inset 0 0 0 1px rgb(227 192 120 / 0.4); }
+.done .status, tr.done th { color: var(--accent); }
+.just-done { animation: finish 0.9s ease-out; }
+@keyframes finish {
+  30% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 20px rgb(227 192 120 / 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .just-done { animation: none; }
+}
 
 /* 같이 가기 */
 .panel h3 { margin-top: 4px; }
