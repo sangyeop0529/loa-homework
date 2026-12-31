@@ -27,13 +27,13 @@ Node.js 20.19 이상이 필요하다. DB는 Supabase SQL Editor에서 `supabase/
 
 ```sql
 -- 새 방 만들기
-insert into public.rooms (name) values ('방 이름') returning name, invite_code;
+insert into public.rooms (name, theme) values ('방 이름', 'red') returning name, invite_code;
 
 -- 초대 코드 바꾸기
 update public.rooms set invite_code = upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))
 where name = '방 이름' returning invite_code;
 
--- 방 꾸미기 바꾸기 (friends, stream, guild, 없애려면 null)
+-- 방 꾸미기 바꾸기 (friends, stream, guild, red, melon, frog, party. 없애려면 null)
 update public.rooms set theme = 'guild' where name = '방 이름';
 
 -- 방에서 내보내기 (다시 못 들어오게 하려면 초대 코드도 바꾼다)
