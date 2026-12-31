@@ -26,7 +26,7 @@ export default function RoomStatus({ members, myId, checks }: Props) {
               <progress value={done} max={total || 1} aria-label={`${member.nickname} 주간 진행률`} />
               <span className="muted">{total > 0 ? `${done} / ${total}` : '없음'}</span>
             </summary>
-            <ul className="plain">
+            <ul className="plain left-list">
               {weeklyGroups(member).map((group) => {
                 const left = group.tasks.filter((task) => !checks.has(checkKey(group.ownerId, task.id)))
                 return (

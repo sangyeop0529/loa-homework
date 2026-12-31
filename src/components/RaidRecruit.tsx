@@ -8,84 +8,112 @@ interface Props {
   checks: Checks
 }
 
-interface Group {
-  raid: Raid
-  level: LevelId
-  people: { member: Member; characters: Character[] }[]
+interface Person {
+  member: Member
+  /** 전투력 높은 순 */
+  characters: Character[]
 }
 
-/** 레이드·난이도별로 이번 주에 아직 안 간 사람. 내가 갈 것만 위에 두고 나머지는 접는다 */
+interface Level {
+  id: LevelId
+  /** 내가 먼저, 나머지는 전투력 높은 순 */
+  people: Person[]
+}
+
+interface RaidGroup {
+  raid: Raid
+  levels: Level[]
+}
+
+/** 이번 주에 아직 안 간 사람을 레이드 > 난이도로 묶은 목록. 내가 갈 난이도만 위에 두고 나머지는 접는다 */
 export default function RaidRecruit({ members, myId, checks }: Props) {
-  const groups: Group[] = RAIDS.flatMap((raid) =>
-    waitingFor(raid, members, checks).groups.map(({ level, waiting }) => ({
-      raid,
-      level,
-      people: members
-        .map((member) => ({
-          member,
-          characters: waiting.filter((item) => item.member.id === member.id).map((item) => item.character),
-        }))
-        .filter((person) => person.characters.length > 0),
-    })),
-  )
-  const isMine = (group: Group) => group.people.some((person) => person.member.id === myId)
-  const mine = groups.filter(isMine)
-  const others = groups.filter((group) => !isMine(group))
+  const raids: RaidGroup[] = RAIDS.map((raid) => ({
+    raid,
+    levels: waitingFor(raid, members, checks).groups.map(({ level, waiting }) => {
+      const people = new Map<string, Person>()
+      for (const { member, character } of waiting) {
+        const person = people.get(member.id) ?? { member, characters: [] }
+        person.characters.push(character)
+        people.set(member.id, person)
+      }
+      const list = [...people.values()]
+      const isMe = (person: Person) => person.member.id === myId
+      return { id: level, people: [...list.filter(isMe), ...list.filter((person) => !isMe(person))] }
+    }),
+  }))
+  const pick = (mine: boolean) =>
+    raids
+      .map(({ raid, levels }) => ({
+        raid,
+        levels: levels.filter((level) => (level.people[0].member.id === myId) === mine),
+      }))
+      .filter((group) => group.levels.length > 0)
+  const mine = pick(true)
+  const others = pick(false)
   const me = members.filter((member) => member.id === myId)
   const hasSolo = RAIDS.some((raid) => waitingFor(raid, me, checks).soloCount > 0)
-
-  const row = (group: Group) => (
-    <RaidRow key={`${group.raid.id}:${group.level}`} group={group} myId={myId} />
-  )
 
   return (
     <>
       <h3>내가 갈 레이드</h3>
-      {mine.length > 0 ? <div className="card">{mine.map(row)}</div> : <p className="muted">같이 갈 레이드가 없어요.</p>}
+      {mine.length === 0 && <p className="muted">같이 갈 레이드가 없어요.</p>}
+      {mine.map((group) => (
+        <div key={group.raid.id} className="card">
+          <RaidSection group={group} myId={myId} />
+        </div>
+      ))}
       {hasSolo && <p className="muted">혼자 도는 {LEVEL_NAMES[SOLO_LEVEL]} 난이도는 표시하지 않아요.</p>}
       {others.length > 0 && (
         <details className="card">
           <summary>
-            다른 레이드 <span className="muted">{others.length}개</span>
+            다른 레이드·난이도{' '}
+            <span className="muted">{others.reduce((sum, group) => sum + group.levels.length, 0)}개</span>
           </summary>
-          {others.map(row)}
+          {others.map((group) => (
+            <RaidSection key={group.raid.id} group={group} myId={myId} />
+          ))}
         </details>
       )}
     </>
   )
 }
 
-function RaidRow({ group, myId }: { group: Group; myId: string }) {
-  const { raid, level, people } = group
-  // 인원은 같이 갈 상대가 몇 명인지 알 수 있게 나를 빼고 센다
-  const partners = people.filter((person) => person.member.id !== myId)
-  const count = partners.reduce((sum, person) => sum + person.characters.length, 0)
-
+function RaidSection({ group, myId }: { group: RaidGroup; myId: string }) {
   return (
-    <details className="fold">
-      <summary>
-        <strong>
-          {raid.name} {LEVEL_NAMES[level]}
-        </strong>
-        <span className="muted">{count > 0 ? `${partners.length}명 · ${count}캐릭` : '나만 남음'}</span>
-      </summary>
-      <ul className="plain people">
-        {people.map(({ member, characters }) => (
-          <li key={member.id}>
-            <span>
-              {member.nickname}
-              {member.id === myId && <span className="muted"> 나</span>}
-            </span>
-            <span className="muted">
-              {characters
-                .map(({ name, job, combatPower }) =>
-                  [name, job, Math.floor(combatPower).toLocaleString('ko-KR')].filter(Boolean).join(' '),
-                )
-                .join(', ')}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </details>
+    <section className="raid">
+      <h4>{group.raid.name}</h4>
+      {group.levels.map(({ id, people }) => {
+        // 인원은 같이 갈 상대가 몇 명인지 알 수 있게 나를 빼고 센다
+        const partners = people.filter((person) => person.member.id !== myId)
+        const count = partners.reduce((sum, person) => sum + person.characters.length, 0)
+        return (
+          <details key={id} className="fold">
+            <summary>
+              {LEVEL_NAMES[id]}
+              <span className="muted">{count > 0 ? `${partners.length}명 · ${count}캐릭` : '나만 남음'}</span>
+            </summary>
+            <p className="muted power-label">전투력</p>
+            {people.map(({ member, characters }) => (
+              <div key={member.id} className="person">
+                <strong>
+                  {member.nickname}
+                  {member.id === myId && <span className="muted"> 나</span>}
+                </strong>
+                <ul className="plain">
+                  {characters.map(({ id: characterId, name, job, combatPower }) => (
+                    <li key={characterId}>
+                      <span>
+                        {name} <span className="muted">{job}</span>
+                      </span>
+                      <span className="number">{Math.floor(combatPower).toLocaleString('ko-KR')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </details>
+        )
+      })}
+    </section>
   )
 }

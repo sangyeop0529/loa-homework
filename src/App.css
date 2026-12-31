@@ -58,8 +58,19 @@ summary::-webkit-details-marker { display: none; }
 .board .stack > details[open] > summary::after, .board .stack .fold[open] > summary::after { rotate: 90deg; }
 .fold + .fold, summary + .fold { border-top: 1px solid var(--line); }
 .fold[open] { padding-bottom: 8px; }
-.people li { padding: 6px 0; }
-.board details .muted { text-align: right; }
+.raid { padding-top: 14px; }
+.card > .raid { padding-bottom: 4px; }
+summary + .raid { padding-top: 0; }
+.raid + .raid { border-top: 1px solid var(--line); }
+/* 난이도를 펼친 목록: 사람 이름 아래에 캐릭터를 한 줄씩 */
+.power-label { text-align: right; }
+.person { padding: 10px 0; }
+.person + .person { border-top: 1px solid var(--line); }
+.person li { flex-wrap: nowrap; min-height: 32px; }
+.number { flex: none; font-variant-numeric: tabular-nums; }
+/* 사람별 남은 숙제: 캐릭터 이름 아래에 남은 것을 적는다 */
+.left-list li { display: block; min-height: 0; padding: 6px 0; }
+.left-list .muted { display: block; }
 .board summary > .muted { margin-left: auto; }
 .member summary strong { flex: 0 0 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .member summary > .muted { flex: 0 0 48px; text-align: right; }
