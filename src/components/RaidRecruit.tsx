@@ -85,11 +85,15 @@ function RaidSection({ group, myId }: { group: RaidGroup; myId: string }) {
       {group.levels.map(({ id, people }) => {
         // 인원은 같이 갈 상대가 몇 명인지 알 수 있게 나를 빼고 센다
         const partners = people.filter((person) => person.member.id !== myId)
+        const minPower = group.raid.levels.find((level) => level.id === id)?.minPower ?? 0
         const count = partners.reduce((sum, person) => sum + person.characters.length, 0)
         return (
           <details key={id} className="fold">
             <summary>
-              <span data-level={id}>{LEVEL_NAMES[id]}</span>
+              <span>
+                <span data-level={id}>{LEVEL_NAMES[id]}</span>
+                <span className="muted cut">전투력 {minPower.toLocaleString('ko-KR')} 이상</span>
+              </span>
               <span className="muted">{count > 0 ? `${partners.length}명 · ${count}캐릭` : '나만 남음'}</span>
             </summary>
             <p className="muted power-label">전투력</p>

@@ -116,6 +116,9 @@ button.mode > span { display: inline-block; padding: 3px 9px; border: 1px solid;
 .card > .raid { padding-bottom: 4px; }
 summary + .raid { padding-top: 0; }
 .raid + .raid { border-top: 1px solid var(--line); }
+/* 난이도 이름 아래의 최소 전투력. 마름모 너비만큼 들여 쓴다 */
+.cut { display: block; margin-left: 17px; }
+.fold > summary:has(.cut) { min-height: 60px; }
 /* 난이도를 펼친 목록: 사람 이름 아래에 캐릭터를 한 줄씩 */
 .power-label { text-align: right; }
 .person { padding: 10px 0; }
