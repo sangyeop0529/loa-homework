@@ -14,6 +14,7 @@ Node.js 20.19 이상이 필요하다. DB는 Supabase SQL Editor에서 `supabase/
 - `src/data/themes.ts`: 방 꾸미기 색과 그림 (그림 파일은 `public/rooms/`)
 - `src/lib/gold.ts`: 주간 골드 계산
 - `src/lib/period.ts`: 일일·주간 초기화 기준 계산 (한국 시간 06시)
+- `src/lib/schedule.ts`: 모험 섬·월드 보스 시간과 섬 순서 (로아 API에 일정이 없어 직접 계산. 패치로 바뀌면 수정)
 - `src/lib/progress.ts`: 진행률, 안 간 캐릭터 계산
 - `src/lib/useRoom.ts`: 방 상태, 15초 갱신, 체크 저장
 - `api/`: 서버 함수. DB 비밀 키는 여기서만 쓴다

@@ -6,12 +6,14 @@ import RaidRecruit from './components/RaidRecruit'
 import RoomBanner from './components/RoomBanner'
 import RoomPicker from './components/RoomPicker'
 import RoomStatus from './components/RoomStatus'
+import Schedule from './components/Schedule'
 import Settings from './components/Settings'
 import { useRoom } from './lib/useRoom'
 
 const TABS = [
   { id: 'mine', label: '내 숙제' },
   { id: 'party', label: '같이 가기' },
+  { id: 'schedule', label: '일정' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -109,6 +111,10 @@ export default function App() {
                 </Fragment>
               )}
             </div>
+          </section>
+          <section className={panel('schedule')}>
+            <h2>일정</h2>
+            <Schedule myId={me.id} checks={checks} onToggle={toggle} />
           </section>
         </main>
       )}
