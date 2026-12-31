@@ -8,8 +8,7 @@ import { useRoom } from './lib/useRoom'
 
 const TABS = [
   { id: 'mine', label: '내 숙제' },
-  { id: 'room', label: '방 현황' },
-  { id: 'raid', label: '레이드 모집' },
+  { id: 'party', label: '같이 가기' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
@@ -47,7 +46,7 @@ export default function App() {
     )
   }
 
-  const panel = (id: TabId) => `panel panel-${id}${tab === id ? ' active' : ''}`
+  const panel = (id: TabId) => (tab === id ? 'panel active' : 'panel')
 
   return (
     <div className="app">
@@ -74,11 +73,12 @@ export default function App() {
           <section className={panel('mine')}>
             <MyTasks me={me} checks={checks} onToggle={toggle} onOpenSettings={() => setSettingsOpen(true)} />
           </section>
-          <section className={panel('room')}>
-            <RoomStatus members={room.members} myId={room.myId} checks={checks} />
-          </section>
-          <section className={panel('raid')}>
-            <RaidRecruit members={room.members} checks={checks} />
+          <section className={panel('party')}>
+            <h2>같이 가기</h2>
+            <div className="stack">
+              <RoomStatus members={room.members} myId={room.myId} checks={checks} />
+              <RaidRecruit members={room.members} checks={checks} />
+            </div>
           </section>
         </main>
       )}

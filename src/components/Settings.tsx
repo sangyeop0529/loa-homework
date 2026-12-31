@@ -62,7 +62,7 @@ export default function Settings({ me, inviteCode, mutate }: Props) {
         {me.characters.length > 0 && (
           <button
             type="button"
-            className="secondary"
+            className="text"
             disabled={busy}
             onClick={() => importCharacters(me.characters.map((character) => character.name))}
           >
@@ -71,38 +71,40 @@ export default function Settings({ me, inviteCode, mutate }: Props) {
         )}
       </div>
       {notice && <p role="status">{notice}</p>}
-      {me.characters.length === 0 && <p className="muted">아래에서 캐릭터를 추가해 주세요.</p>}
       {me.characters.map((character) => (
         <CharacterCard key={character.id} character={character} busy={busy} save={save} />
       ))}
 
-      <RosterImport
-        registered={me.characters.map((character) => character.name)}
-        busy={busy}
-        onImport={importCharacters}
-      />
+      <details className="card" open={me.characters.length === 0}>
+        <summary>캐릭터 추가</summary>
+        <RosterImport
+          registered={me.characters.map((character) => character.name)}
+          busy={busy}
+          onImport={importCharacters}
+        />
 
-      <details className="card">
-        <summary>직접 추가하기</summary>
-        <form className="form flat" onSubmit={add}>
-          <div className="form-row">
-            <label>
-              캐릭터명
-              <input name="name" maxLength={12} autoComplete="off" required />
-            </label>
-            <label>
-              직업
-              <input name="job" maxLength={12} autoComplete="off" />
-            </label>
-            <label>
-              전투력
-              <input name="combatPower" type="number" min={0} max={1000000} step="any" inputMode="decimal" />
-            </label>
-          </div>
-          <button className="primary" disabled={busy}>
-            추가
-          </button>
-        </form>
+        <details>
+          <summary className="muted">이름으로 찾을 수 없다면 직접 추가</summary>
+          <form className="form flat" onSubmit={add}>
+            <div className="form-row">
+              <label>
+                캐릭터명
+                <input name="name" maxLength={12} autoComplete="off" required />
+              </label>
+              <label>
+                직업
+                <input name="job" maxLength={12} autoComplete="off" />
+              </label>
+              <label>
+                전투력
+                <input name="combatPower" type="number" min={0} max={1000000} step="any" inputMode="decimal" />
+              </label>
+            </div>
+            <button className="primary" disabled={busy}>
+              추가
+            </button>
+          </form>
+        </details>
       </details>
 
       <h2>원정대 공통 숙제</h2>
@@ -201,36 +203,39 @@ function CharacterCard({ character, busy, save }: CardProps) {
           disabled={busy}
           onFlip={(task) => save('PATCH', 'character', { id, tasks: flip(tasks, task) })}
         />
-        <form className="power" onSubmit={savePower}>
-          <label>
-            전투력{job && ` · ${job}`}
-            <input
-              key={combatPower}
-              name="power"
-              type="number"
-              min={0}
-              max={1000000}
-              step="any"
-              inputMode="decimal"
-              defaultValue={combatPower}
-            />
-          </label>
-          <button className="secondary" disabled={busy}>
-            저장
-          </button>
-          <button
-            type="button"
-            className="text danger"
-            disabled={busy}
-            onClick={() => {
-              if (confirm(`${name} 캐릭터를 삭제할까요? 체크 기록도 함께 지워져요.`)) {
-                void save('DELETE', 'character', { id })
-              }
-            }}
-          >
-            삭제
-          </button>
-        </form>
+        <details>
+          <summary className="muted">더 보기</summary>
+          <form className="power" onSubmit={savePower}>
+            <label>
+              전투력{job && ` · ${job}`}
+              <input
+                key={combatPower}
+                name="power"
+                type="number"
+                min={0}
+                max={1000000}
+                step="any"
+                inputMode="decimal"
+                defaultValue={combatPower}
+              />
+            </label>
+            <button className="secondary" disabled={busy}>
+              저장
+            </button>
+            <button
+              type="button"
+              className="text danger"
+              disabled={busy}
+              onClick={() => {
+                if (confirm(`${name} 캐릭터를 삭제할까요? 체크 기록도 함께 지워져요.`)) {
+                  void save('DELETE', 'character', { id })
+                }
+              }}
+            >
+              삭제
+            </button>
+          </form>
+        </details>
       </div>
     </details>
   )

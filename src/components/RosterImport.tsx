@@ -42,14 +42,13 @@ export default function RosterImport({ registered, busy, onImport }: Props) {
   }
 
   return (
-    <div className="card form">
-      <h3>원정대에서 불러오기</h3>
+    <div className="form flat">
       <form className="search" onSubmit={search}>
         <label>
           내 캐릭터명 아무거나 하나
           <input name="main" maxLength={12} autoComplete="off" required />
         </label>
-        <button className="secondary" disabled={searching}>
+        <button className={roster.length > 0 ? 'secondary' : 'primary'} disabled={searching}>
           {searching ? '찾는 중…' : '찾기'}
         </button>
       </form>

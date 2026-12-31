@@ -1,6 +1,6 @@
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { checkKey, countDone, levelOf, rosterTasksOf, tasksOf } from '../lib/progress'
-import type { Checks, Member, Reset, Task } from '../types'
+import type { Checks, Member, Task } from '../types'
 
 interface Props {
   me: Member
@@ -9,7 +9,6 @@ interface Props {
   onOpenSettings: () => void
 }
 
-const RESET_LABEL: Record<Reset, string> = { daily: '일일', weekly: '주간' }
 const [QUEST, ...OTHER_TASKS] = CHARACTER_TASKS
 const COLUMNS: Task[] = [QUEST, ...RAIDS, ...OTHER_TASKS]
 
@@ -33,29 +32,21 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
     <label key={task.id} className="task">
       {checkbox(ownerId, task)}
       <span>{task.name}</span>
+      {task.reset === 'daily' && <span className="muted">매일</span>}
     </label>
   )
 
-  const card = (ownerId: string, title: string, tasks: Task[], open: boolean) => {
+  // 남은 숙제가 있으면 펼치고, 다 끝나면 접는다
+  const card = (ownerId: string, title: string, tasks: Task[]) => {
     const { done, total } = countDone(ownerId, tasks, checks)
+    if (total === 0) return null
     return (
-      <details key={ownerId} className="card" open={open}>
+      <details key={ownerId} className="card" open={done < total}>
         <summary>
           <strong>{title}</strong>
-          <span className="muted">
-            {done} / {total} 완료
-          </span>
+          <span className="muted">{done < total ? `${done} / ${total}` : '완료'}</span>
         </summary>
-        {(['daily', 'weekly'] as const).map((reset) => {
-          const group = tasks.filter((task) => task.reset === reset)
-          if (group.length === 0) return null
-          return (
-            <fieldset key={reset} className="task-group">
-              <legend>{RESET_LABEL[reset]}</legend>
-              {group.map((task) => labeled(ownerId, task))}
-            </fieldset>
-          )
-        })}
+        {tasks.map((task) => labeled(ownerId, task))}
       </details>
     )
   }
@@ -74,10 +65,8 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
       )}
 
       <div className="phone-only stack">
-        {me.characters.map((character, index) =>
-          card(character.id, character.name, tasksOf(character), index === 0),
-        )}
-        {rosterTasks.length > 0 && card(me.id, '원정대 공통', rosterTasks, false)}
+        {me.characters.map((character) => card(character.id, character.name, tasksOf(character)))}
+        {card(me.id, '원정대 공통', rosterTasks)}
       </div>
 
       <div className="pc-only card">
@@ -104,13 +93,11 @@ export default function MyTasks({ me, checks, onToggle, onOpenSettings }: Props)
                       const raid = RAIDS.find((item) => item.id === column.id)
                       return (
                         <td key={column.id}>
-                          {task ? (
+                          {task && (
                             <label className="cell">
                               {checkbox(character.id, task, `${character.name} ${task.name}`)}
                               {raid && <span className="muted">{LEVEL_NAMES[levelOf(character, raid)]}</span>}
                             </label>
-                          ) : (
-                            <span className="muted">–</span>
                           )}
                         </td>
                       )
