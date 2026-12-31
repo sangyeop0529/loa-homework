@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { checkKey, countDone, isWeekDone, rosterTasksOf, tasksOf } from '../lib/progress'
-import { isBoundOnly, raidGold, weeklyGold } from '../lib/gold'
+import { isBoundOnly, needsGoldPick, raidGold, weeklyGold } from '../lib/gold'
 import { weeklyDeadline } from '../lib/period'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
 import Deadline from './Deadline'
@@ -37,6 +37,9 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
     !isBoundOnly(me, boundIds, ownerId) &&
     tasks.some((task) => task.reset === 'weekly') &&
     !isWeekDone(ownerId, tasks, checks)
+  /** 골드 캐릭터 표시. 6개 이하로 등록했으면 모두 골드 캐릭터라 표시하지 않는다 */
+  const goldTag = (characterId: string) =>
+    needsGoldPick(me) && !boundIds.includes(characterId) && <span className="gold-tag">골드</span>
   const { all, earned } = weeklyGold(me, boundIds, checks)
   const goldRows = [
     { label: '전체 골드', got: earned.total, max: all.total },
@@ -94,7 +97,10 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
     return (
       <details key={ownerId} className={`card${state}`} open={done < total}>
         <summary>
-          <strong>{title}</strong>
+          <span>
+            <strong>{title}</strong>
+            {character && goldTag(character.id)}
+          </span>
           <span className="muted status">{status}</span>
         </summary>
         {tasks.map((task) => {
@@ -112,6 +118,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
       {deadline && (
         <Deadline
           me={goldMe}
+          goldOnly={needsGoldPick(me)}
           checks={checks}
           level={deadline}
           now={now}
@@ -176,7 +183,10 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                 const mine = new Map(tasks.map((task) => [task.id, task]))
                 return (
                   <tr key={character.id} className={rowState}>
-                    <th scope="row">{character.name}</th>
+                    <th scope="row">
+                      {character.name}
+                      {goldTag(character.id)}
+                    </th>
                     {columns.map((column) => {
                       const task = mine.get(column.id)
                       const raid = raidOf(column)

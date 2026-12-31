@@ -69,6 +69,8 @@ summary::-webkit-details-marker { display: none; }
 .raid-row .task { flex: 1; min-width: 0; }
 .raid-row > .number { min-width: 52px; text-align: right; }
 .bars { margin-right: 8px; vertical-align: -4px; }
+/* 골드 캐릭터 표시 */
+.gold-tag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 13px; font-weight: 400; white-space: nowrap; }
 /* 누르는 영역은 44px, 보이는 크기는 작게 */
 .mode { flex: none; min-width: 44px; padding: 0; font-size: 13px; text-align: center; }
 .party { color: var(--party); }

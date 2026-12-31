@@ -5,6 +5,8 @@ import type { Checks, Member } from '../types'
 
 interface Props {
   me: Member
+  /** 골드 캐릭터만 추린 목록이면 문구에 밝힌다 */
+  goldOnly: boolean
   checks: Checks
   level: 'soon' | 'urgent'
   now: number
@@ -20,7 +22,7 @@ function leftText(ms: number) {
 }
 
 /** 초기화 전 월·화에 주간 숙제가 남아 있으면 보여 주는 알림 */
-export default function Deadline({ me, checks, level, now, gold }: Props) {
+export default function Deadline({ me, goldOnly, checks, level, now, gold }: Props) {
   const left = weeklyGroups(me).flatMap(({ ownerId, tasks }) =>
     tasks.filter((task) => !checks.has(checkKey(ownerId, task.id))),
   )
@@ -32,7 +34,7 @@ export default function Deadline({ me, checks, level, now, gold }: Props) {
       <strong>초기화까지 {leftText(untilWeeklyReset(now))}</strong>
       <p>
         {raids > 0
-          ? `레이드 ${raids}개 남음 · ${gold.toLocaleString('ko-KR')} 골드를 놓칠 수 있어요`
+          ? `${goldOnly ? '골드 캐릭터 ' : ''}레이드 ${raids}개 남음 · ${gold.toLocaleString('ko-KR')} 골드를 놓칠 수 있어요`
           : `주간 숙제 ${left.length}개 남음`}
       </p>
     </div>
