@@ -34,7 +34,7 @@ input:not([type='checkbox']), select { width: 100%; min-height: 44px; padding: 0
 select { padding: 0 6px; }
 
 /* 뼈대 */
-.app { max-width: 1200px; margin: 0 auto; padding: 16px 16px calc(80px + env(safe-area-inset-bottom)); }
+.app { max-width: 1200px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(80px + env(safe-area-inset-bottom)); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .app > .error { margin-bottom: 12px; }
 .stack { display: grid; gap: 12px; }
@@ -83,6 +83,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .chips button { padding: 0 12px; border: 1px solid var(--line); color: var(--muted); }
 .chips button[aria-pressed='true'] { border-color: var(--border); background: var(--line); color: var(--text); }
 .chips button[aria-pressed='true']::before { content: '✓ '; content: '✓ ' / ''; }
+
+.install { padding: 12px 16px; }
 
 /* 폰: 탭으로 한 화면씩 */
 @media (max-width: 899px) {

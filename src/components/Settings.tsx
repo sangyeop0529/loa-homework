@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
 import { autoLevel, levelOf } from '../lib/progress'
 import type { Character, ImportResult, Member, RaidId, Task } from '../types'
+import InstallApp from './InstallApp'
 import RosterImport from './RosterImport'
 
 type Mutate = <T = unknown>(method: string, path: string, body?: object) => Promise<T | null>
@@ -117,6 +118,8 @@ export default function Settings({ me, inviteCode, mutate }: Props) {
           onFlip={(id) => save('PATCH', 'member', { rosterTasks: flip(me.rosterTasks, id) })}
         />
       </div>
+
+      <InstallApp />
 
       <h2>방</h2>
       <div className="card roster-row">

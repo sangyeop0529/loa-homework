@@ -15,6 +15,7 @@ Node.js 20.19 이상이 필요하다. DB는 Supabase SQL Editor에서 `supabase/
 - `src/lib/progress.ts`: 진행률, 안 간 캐릭터 계산
 - `src/lib/useRoom.ts`: 방 상태, 15초 갱신, 체크 저장
 - `api/`: 서버 함수. DB 비밀 키는 여기서만 쓴다
+- `public/`: 앱 아이콘과 설치 정보(`manifest.webmanifest`)
 - `dev-api.ts`: `npm run dev`에서 `api/`를 실행하는 플러그인
 - `api/_lib/lostark.ts`: 로스트아크 Open API 호출 (분당 100회 제한)
 
