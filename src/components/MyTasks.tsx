@@ -42,6 +42,9 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
   /** 골드 캐릭터 표시. 6개 이하로 등록했으면 모두 골드 캐릭터라 표시하지 않는다 */
   const goldTag = (characterId: string) =>
     needsGoldPick(me) && !boundIds.includes(characterId) && <span className="gold-tag">골드</span>
+  const power = ({ combatPower }: Character) => (
+    <span className="muted power">전투력 {Math.floor(combatPower).toLocaleString('ko-KR')}</span>
+  )
   const { all, earned } = weeklyGold(me, boundIds, checks)
   const goldRows = [
     { label: '전체 골드', got: earned.total, max: all.total },
@@ -102,6 +105,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
           <span>
             <strong>{title}</strong>
             {character && goldTag(character.id)}
+            {character && power(character)}
           </span>
           <span className="muted status">{status}</span>
         </summary>
@@ -188,6 +192,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                     <th scope="row">
                       {character.name}
                       {goldTag(character.id)}
+                      {power(character)}
                     </th>
                     {columns.map((column) => {
                       const task = mine.get(column.id)
