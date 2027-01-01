@@ -15,6 +15,15 @@ interface CharacterInfo {
   CombatPower?: string | null
 }
 
+interface NoticeInfo {
+  Title: string
+  /** "2026-12-31T10:00:00" 형식의 한국 시간 */
+  Date: string
+  Link: string
+  /** 공지, 점검, 상점, 이벤트 */
+  Type?: string | null
+}
+
 async function get<T>(path: string): Promise<T | null> {
   const key = process.env.LOSTARK_API_KEY?.trim().replace(/^bearer\s+/i, '')
   if (!key) throw new HttpError(500, 'LOSTARK_API_KEY가 설정되지 않았어요.')
@@ -46,6 +55,11 @@ export function toNumber(text: string | null | undefined): number | null {
 /** 같은 원정대의 캐릭터 목록. 없는 캐릭터면 빈 배열 */
 export async function fetchSiblings(name: string): Promise<CharacterInfo[]> {
   const list = await get<CharacterInfo[]>(`/characters/${encodeURIComponent(name)}/siblings`)
+  return Array.isArray(list) ? list : []
+}
+
+export async function fetchNotices(): Promise<NoticeInfo[]> {
+  const list = await get<NoticeInfo[]>('/news/notices')
   return Array.isArray(list) ? list : []
 }
 

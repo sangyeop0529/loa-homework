@@ -167,12 +167,13 @@ progress::-moz-progress-bar { background: var(--accent); }
 .event .task strong { flex: 1; }
 .event time { display: block; font-size: 20px; font-weight: 700; }
 .event .open { color: var(--accent); }
-.plain.days { padding: 4px 16px; }
-.days li { flex-wrap: nowrap; }
-.days li + li { border-top: 1px solid var(--line); }
-.days .day { flex: 0 0 72px; }
-.days .island { flex: 1; }
-.boss-tag { flex: none; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--nightmare) 16%, transparent); color: var(--nightmare); font-size: 13px; }
+.notice-head { display: flex; align-items: baseline; justify-content: space-between; }
+.notice-head a { padding: 8px 0 8px 16px; color: var(--muted); font-size: 13px; }
+.plain.notices { padding: 4px 16px; }
+.notices li + li { border-top: 1px solid var(--line); }
+.notices a { flex: 1; min-width: 0; padding: 10px 0; color: inherit; text-decoration: none; }
+.notices a > span { display: block; overflow-wrap: anywhere; }
+.notices a:hover > :first-child { text-decoration: underline; }
 
 /* 입장과 설정 */
 .entry { display: grid; gap: 16px; align-content: start; max-width: 400px; margin: 0 auto; padding: 15vh 16px 32px; }

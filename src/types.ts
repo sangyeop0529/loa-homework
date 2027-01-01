@@ -86,3 +86,11 @@ export interface ImportResult {
 
 /** 완료한 숙제의 키 모음. 키는 lib/progress.ts의 checkKey로 만든다. */
 export type Checks = ReadonlySet<string>
+
+/** 로스트아크 공지사항 */
+export interface Notice {
+  title: string
+  date: string
+  link: string
+  type: string
+}

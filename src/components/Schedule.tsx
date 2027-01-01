@@ -1,6 +1,7 @@
 import { checkKey } from '../lib/progress'
-import { gameDays, nextBoss, nextIsland } from '../lib/schedule'
+import { nextBoss, nextIsland } from '../lib/schedule'
 import type { Checks } from '../types'
+import Notices from './Notices'
 
 interface Props {
   myId: string
@@ -25,7 +26,6 @@ function leftText(ms: number) {
 export default function Schedule({ myId, checks, onToggle }: Props) {
   // 15초마다 새로 그려지므로 그때의 시각을 쓴다
   const now = Date.now()
-  const days = gameDays(now, 7)
   const island = nextIsland(now)
   const boss = nextBoss(now)
 
@@ -60,22 +60,13 @@ export default function Schedule({ myId, checks, onToggle }: Props) {
     <div className="stack">
       {card(
         'island',
-        `모험 섬 · ${island?.day.island ?? days[0].island}`,
+        `모험 섬 · ${island?.day.island ?? ''}`,
         island?.time,
         '매일 06:30 ~ 다음 날 05:30, 30분마다 · 하루 1회',
         '오늘 완료',
       )}
       {card('boss', '월드 보스 · 에온', boss?.time, '화·금·일 11:00 ~ 다음 날 02:00, 1시간마다 · 주 1회', '이번 주 완료')}
-      <h3>7일 일정</h3>
-      <ul className="card plain days">
-        {days.map(({ date, island: name, hasBoss }, index) => (
-          <li key={date}>
-            <span className="muted day">{index === 0 ? '오늘' : dayName(date)}</span>
-            <span className="island">{name}</span>
-            {hasBoss && <span className="boss-tag">월드 보스</span>}
-          </li>
-        ))}
-      </ul>
+      <Notices />
     </div>
   )
 }

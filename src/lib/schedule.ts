@@ -12,7 +12,7 @@ const BOSS_DAYS = [2, 5, 0]
 /** 월드 보스는 포탈이 열리고 최대 13분 동안 신청할 수 있다 */
 const BOSS_OPEN = 13 * MINUTE
 
-export interface GameDay {
+interface GameDay {
   /** 06시에 시작하는 게임 속 하루의 날짜 (UTC 자정으로 표시) */
   date: number
   island: string
@@ -29,7 +29,7 @@ function gameDay(date: number): GameDay {
 }
 
 /** 오늘부터 count일 */
-export function gameDays(now: number, count: number): GameDay[] {
+function gameDays(now: number, count: number): GameDay[] {
   const today = Date.parse(periodKey('daily', now).split(':')[1])
   return Array.from({ length: count }, (_, index) => gameDay(today + index * DAY))
 }
