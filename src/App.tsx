@@ -20,7 +20,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 
 export default function App() {
-  const { status, room, roomId, error, refresh, mutate, toggle, setSolo, selectRoom } = useRoom()
+  const { status, room, roomId, error, refresh, mutate, toggle, setSolo, setOrder, selectRoom } = useRoom()
   const [tab, setTab] = useState<TabId>('mine')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const checks = useMemo(() => new Set(room?.checks), [room])
@@ -80,7 +80,15 @@ export default function App() {
       )}
 
       {settingsOpen ? (
-        <Settings me={me} boundIds={boundIds} rooms={rooms} mutate={mutate} onEnterRoom={selectRoom} />
+        <Settings
+          me={me}
+          customOrder={room.customOrder}
+          boundIds={boundIds}
+          rooms={rooms}
+          mutate={mutate}
+          onReorder={setOrder}
+          onEnterRoom={selectRoom}
+        />
       ) : (
         <main className="board">
           <section className={panel('mine')}>

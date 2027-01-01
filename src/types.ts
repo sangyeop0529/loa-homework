@@ -62,6 +62,8 @@ export interface RoomState {
   members: Member[]
   /** 내 화면에서 숨긴 멤버의 id. 상대에게는 알리지 않는다 */
   hiddenIds: string[]
+  /** 내 캐릭터 순서를 직접 정했는지. 아니면 전투력순 */
+  customOrder: boolean
   /** 내 캐릭터 중 골드 캐릭터로 지정하지 않은 것. 나에게만 보낸다 */
   boundIds: string[]
   /** 나와 members가 이번 기간에 완료한 숙제의 키 (checkKey) */

@@ -3,6 +3,7 @@
  * room이 없거나 내가 없는 방이면 첫 번째 방을 돌려준다.
  * 지난 기간의 체크는 빼고 보내므로 06시가 지나면 저절로 초기화된다.
  */
+import { sortCharacters } from '../src/lib/order.js'
 import { periodKey } from '../src/lib/period.js'
 import type { Character, Member, RaidId, RoomState } from '../src/types.js'
 import { requireMember } from './_lib/auth.js'
@@ -91,12 +92,15 @@ export const GET = route(async (request) => {
       })),
   })
 
+  const mine = toMember(me)
+  const order = me.character_order ?? [] // 007 SQL을 실행하기 전에는 없다
   const state: RoomState = {
-    me: toMember(me),
+    me: { ...mine, characters: sortCharacters(mine.characters, order) },
     rooms: rooms.map(({ id, name, invite_code, theme }) => ({ id, name, inviteCode: invite_code, theme })),
     roomId: room?.id ?? null,
     members: members.map(toMember),
     hiddenIds: me.hidden_members,
+    customOrder: order.length > 0,
     boundIds: characters.filter((row) => row.member_id === me.id && row.bound_gold).map((row) => row.id),
     checks: checks.map((check) => `${check.owner_id}:${check.task_id}`),
   }

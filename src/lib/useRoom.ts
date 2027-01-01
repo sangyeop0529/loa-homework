@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RaidId, RoomState } from '../types'
 import { ApiError, api, messageOf } from './api'
+import { sortCharacters } from './order'
 import { checkKey } from './progress'
 
 const POLL_MS = 15_000
@@ -146,5 +147,21 @@ export function useRoom() {
     [mutate, room],
   )
 
-  return { status, room, roomId, error, refresh, mutate, toggle, setSolo, selectRoom }
+  /** 내 캐릭터 순서를 정한다. 빈 목록이면 전투력순으로 되돌린다 */
+  const setOrder = useCallback(
+    (ids: string[]) => {
+      setRoom(
+        (prev) =>
+          prev && {
+            ...prev,
+            me: { ...prev.me, characters: sortCharacters(prev.me.characters, ids) },
+            customOrder: ids.length > 0,
+          },
+      )
+      void mutate('PATCH', 'member', { characterOrder: ids })
+    },
+    [mutate],
+  )
+
+  return { status, room, roomId, error, refresh, mutate, toggle, setSolo, setOrder, selectRoom }
 }

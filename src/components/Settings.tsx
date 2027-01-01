@@ -5,15 +5,18 @@ import { needsGoldPick } from '../lib/gold'
 import { autoLevel, levelOf } from '../lib/progress'
 import type { Character, ImportResult, Member, RaidId, Room, Task } from '../types'
 import InstallApp from './InstallApp'
+import ReorderList from './ReorderList'
 import RosterImport from './RosterImport'
 
 type Mutate = <T = unknown>(method: string, path: string, body?: object) => Promise<T | null>
 
 interface Props {
   me: Member
+  customOrder: boolean
   boundIds: string[]
   rooms: Room[]
   mutate: Mutate
+  onReorder: (ids: string[]) => void
   onEnterRoom: (id: string) => void
 }
 
@@ -26,10 +29,12 @@ const APPEARANCES: { id: Appearance; name: string }[] = [
 const flip = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
 
-export default function Settings({ me, boundIds, rooms, mutate, onEnterRoom }: Props) {
+export default function Settings({ me, customOrder, boundIds, rooms, mutate, onReorder, onEnterRoom }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [renamed, setRenamed] = useState(false)
+  const [reordering, setReordering] = useState(false)
+  const [resets, setResets] = useState(0)
   const appearance = useAppearance()
 
   const save = async <T,>(method: string, path: string, body?: object): Promise<T | null> => {
@@ -89,19 +94,49 @@ export default function Settings({ me, boundIds, rooms, mutate, onEnterRoom }: P
     <main className="settings stack">
       <div className="title-row">
         <h2>내 캐릭터</h2>
-        {me.characters.length > 0 && (
-          <button
-            type="button"
-            className="text"
-            disabled={busy}
-            onClick={() => importCharacters(me.characters.map((character) => character.name))}
-          >
-            {busy ? '처리 중…' : '레벨·전투력 갱신'}
-          </button>
+        {reordering ? (
+          <div>
+            {customOrder && (
+              <button type="button" className="text" onClick={() => {
+                  onReorder([])
+                  setResets(resets + 1)
+                }}>
+                전투력순으로
+              </button>
+            )}
+            <button type="button" className="secondary" onClick={() => setReordering(false)}>
+              완료
+            </button>
+          </div>
+        ) : (
+          <div>
+            {me.characters.length > 1 && (
+              <button type="button" className="text" disabled={busy} onClick={() => setReordering(true)}>
+                순서 바꾸기
+              </button>
+            )}
+            {me.characters.length > 0 && (
+              <button
+                type="button"
+                className="text"
+                disabled={busy}
+                onClick={() => importCharacters(me.characters.map((character) => character.name))}
+              >
+                {busy ? '처리 중…' : '레벨·전투력 갱신'}
+              </button>
+            )}
+          </div>
         )}
       </div>
       {notice && <p role="status">{notice}</p>}
-      {me.characters.map((character) => (
+      {reordering && (
+        <>
+          <p className="muted">≡를 잡고 위아래로 끌어서 옮기세요. 바로 저장돼요.</p>
+          {/* 전투력순으로 되돌리면 목록을 새로 그린다 */}
+          <ReorderList key={resets} characters={me.characters} onChange={onReorder} />
+        </>
+      )}
+      {!reordering && me.characters.map((character) => (
         <CharacterCard
           key={character.id}
           character={character}

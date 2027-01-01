@@ -1,4 +1,4 @@
-/** PATCH /api/member { nickname?, rosterTasks?, hiddenIds? } → 내 닉네임, 원정대 공통 숙제, 숨긴 사람 바꾸기 */
+/** PATCH /api/member { nickname?, rosterTasks?, hiddenIds?, characterOrder? } → 내 닉네임, 원정대 공통 숙제, 숨긴 사람, 캐릭터 순서 바꾸기 */
 import { ROSTER_TASKS } from '../src/data/tasks.js'
 import { requireMember } from './_lib/auth.js'
 import { DbError, db, eq } from './_lib/db.js'
@@ -20,6 +20,10 @@ export const PATCH = route(async (request) => {
   if (body.nickname !== undefined) row.nickname = readText(body.nickname, '닉네임', 12)
   if (body.rosterTasks !== undefined) row.roster_tasks = readIds(body.rosterTasks, ROSTER_TASKS)
   if (body.hiddenIds !== undefined) row.hidden_members = readHidden(body.hiddenIds)
+  if (body.characterOrder !== undefined) {
+    const mine = await db.select<{ id: string }>('characters', { select: 'id', member_id: eq(me.id) })
+    row.character_order = readIds(body.characterOrder, mine)
+  }
   if (Object.keys(row).length === 0) throw new HttpError(400, '잘못된 요청이에요.')
   try {
     await db.update('members', { id: eq(me.id) }, row)

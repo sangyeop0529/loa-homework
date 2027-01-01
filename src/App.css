@@ -200,6 +200,12 @@ progress::-moz-progress-bar { background: var(--accent); }
 .entry { display: grid; gap: 16px; align-content: start; max-width: 400px; margin: 0 auto; padding: 15vh 16px 32px; }
 .settings { max-width: 640px; margin: 0 auto; }
 .settings > h2 { margin-top: 12px; }
+/* 캐릭터 순서 바꾸기. 줄 높이는 ReorderList의 ROW와 같아야 한다 */
+.plain.reorder { padding: 0 4px; }
+.reorder li { flex-wrap: nowrap; height: 48px; gap: 8px; padding-right: 12px; }
+.reorder strong { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reorder .dragging { border-radius: 8px; background: var(--line); }
+.handle { width: 44px; padding: 0; color: var(--muted); font-size: 20px; cursor: grab; touch-action: none; }
 .title-row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .form { display: grid; gap: 12px; padding: 16px; }
 .flat { padding: 0 0 8px; }
