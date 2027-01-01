@@ -18,6 +18,26 @@
   --soon: #ffb066;
   --urgent: #ff7365;
 }
+/* 밝은 화면. 흰 카드 위에서도 읽히게 같은 색을 진하게 쓴다 */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f3f7;
+  --card: #ffffff;
+  --line: #e2e5ec;
+  --border: #868d9d;
+  --text: #1c1f28;
+  --muted: #5a6170;
+  --accent: #8a6100;
+  --party: #0a7354;
+  --solo: #4a53c9;
+  --normal: #747b8c;
+  --hard: #2f6fd0;
+  --master: #8447d6;
+  --nightmare: #c9432b;
+  --danger: #b3261e;
+  --soon: #9a5200;
+  --urgent: #c62828;
+}
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
@@ -99,11 +119,11 @@ button.mode > span { display: inline-block; padding: 3px 9px; border: 1px solid;
 }
 
 /* 주간 숙제를 다 끝낸 캐릭터 */
-.card.done { box-shadow: inset 0 0 0 1px rgb(227 192 120 / 0.4); }
+.card.done { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
 .done .status, tr.done th { color: var(--accent); }
 .just-done { animation: finish 0.9s ease-out; }
 @keyframes finish {
-  30% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 20px rgb(227 192 120 / 0.55); }
+  30% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 20px color-mix(in srgb, var(--accent) 55%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .just-done, .deadline.urgent { animation: none; }
@@ -129,11 +149,12 @@ summary + .raid { padding-top: 0; }
 .person li > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .star { border-radius: 8px; background: color-mix(in srgb, var(--room) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room) 50%, transparent); }
 .star > strong { color: var(--room); }
+[data-theme='light'] .star > strong { color: color-mix(in srgb, var(--room) 45%, black); }
 .mine + .star { margin-top: 4px; }
 /* 주인공이 남아 있는 난이도에 보이는 작은 프로필 */
 .face { flex: none; width: 24px; height: 24px; margin-left: auto; border-radius: 50%; }
 .board .face + .muted { margin-left: 0; }
-.mine { border-radius: 8px; background: rgb(255 255 255 / 0.05); }
+.mine { border-radius: 8px; background: color-mix(in srgb, var(--text) 6%, transparent); }
 .number { flex: none; font-variant-numeric: tabular-nums; }
 /* 최소 전투력보다 낮은 캐릭터 */
 .under { color: var(--urgent); }

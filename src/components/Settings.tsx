@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, MAX_GOLD_CHARACTERS, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
+import { setAppearance, useAppearance, type Appearance } from '../lib/appearance'
 import { needsGoldPick } from '../lib/gold'
 import { autoLevel, levelOf } from '../lib/progress'
 import type { Character, ImportResult, Member, RaidId, Room, Task } from '../types'
@@ -16,6 +17,12 @@ interface Props {
   onEnterRoom: (id: string) => void
 }
 
+const APPEARANCES: { id: Appearance; name: string }[] = [
+  { id: 'dark', name: '어둡게' },
+  { id: 'light', name: '밝게' },
+  { id: 'auto', name: '기기 설정대로' },
+]
+
 const flip = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
 
@@ -23,6 +30,7 @@ export default function Settings({ me, boundIds, rooms, mutate, onEnterRoom }: P
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [renamed, setRenamed] = useState(false)
+  const appearance = useAppearance()
 
   const save = async <T,>(method: string, path: string, body?: object): Promise<T | null> => {
     setBusy(true)
@@ -148,6 +156,17 @@ export default function Settings({ me, boundIds, rooms, mutate, onEnterRoom }: P
           disabled={busy}
           onFlip={(id) => save('PATCH', 'member', { rosterTasks: flip(me.rosterTasks, id) })}
         />
+      </div>
+
+      <h2>화면</h2>
+      <div className="card chips-card">
+        <div className="chips" role="group" aria-label="화면 밝기">
+          {APPEARANCES.map(({ id, name }) => (
+            <button key={id} type="button" aria-pressed={appearance === id} onClick={() => setAppearance(id)}>
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
 
       <InstallApp />

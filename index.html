@@ -9,6 +9,15 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>로아 숙제방</title>
+    <script>
+      // 밝은 화면을 고른 사람에게 어두운 화면이 잠깐 보이지 않게 먼저 적용한다. 나머지는 src/lib/appearance.ts
+      try {
+        const saved = localStorage.getItem('appearance')
+        if (saved === 'light' || (saved === 'auto' && matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
