@@ -25,6 +25,8 @@ const format = (gold: number) => gold.toLocaleString('ko-KR')
 const raidOf = (task: Task) => RAIDS.find((raid) => raid.id === task.id)
 
 export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
+  /** 전투력 높은 순. 같으면 등록한 순서 */
+  const characters = [...me.characters].sort((a, b) => b.combatPower - a.combatPower)
   const rosterTasks = rosterTasksOf(me)
   // 15초마다 새로 그려지므로 그때의 시각을 쓴다
   const now = Date.now()
@@ -155,7 +157,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
       )}
 
       <div className="phone-only stack">
-        {me.characters.map((character) => card(character.id, character.name, tasksOf(character), character))}
+        {characters.map((character) => card(character.id, character.name, tasksOf(character), character))}
         {card(me.id, '원정대 공통', rosterTasks)}
       </div>
 
@@ -173,7 +175,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
               </tr>
             </thead>
             <tbody>
-              {me.characters.map((character) => {
+              {characters.map((character) => {
                 const tasks = tasksOf(character)
                 const rowState = isWeekDone(character.id, tasks, checks)
                   ? 'done'
