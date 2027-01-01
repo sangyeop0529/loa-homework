@@ -63,15 +63,16 @@ export function weeklyGroups(member: Member) {
   ].filter((group) => group.tasks.length > 0)
 }
 
-export function weeklyProgress(member: Member, checks: Checks) {
-  return weeklyGroups(member).reduce(
-    (sum, group) => {
-      const { done, total } = countDone(group.ownerId, group.tasks, checks)
-      return { done: sum.done + done, total: sum.total + total }
-    },
-    { done: 0, total: 0 },
-  )
-}
+/** 멤버의 레이드를 캐릭터별로, 갔는지와 함께 */
+export const raidProgress = (member: Member, checks: Checks) =>
+  member.characters
+    .map((character) => ({
+      character,
+      raids: tasksOf(character)
+        .filter((task) => task.level)
+        .map((task) => ({ id: task.id, name: task.short, done: checks.has(checkKey(character.id, task.id)) })),
+    }))
+    .filter(({ raids }) => raids.length > 0)
 
 /** 이 레이드를 골랐지만 아직 안 간 캐릭터를 난이도별로 묶은 것. 어려운 난이도, 높은 전투력 순 */
 export function waitingFor(raid: Raid, members: Member[], checks: Checks) {

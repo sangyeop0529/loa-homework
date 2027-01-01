@@ -135,9 +135,13 @@ summary + .raid { padding-top: 0; }
 /* 최소 전투력보다 낮은 캐릭터 */
 .under { color: var(--urgent); }
 .under small { margin-right: 6px; font-size: 13px; }
-/* 사람별 남은 숙제: 캐릭터 이름 아래에 남은 것을 적는다 */
-.left-list li { display: block; min-height: 0; padding: 6px 0; }
-.left-list .muted { display: block; }
+/* 사람별 이번 주 레이드: 왼쪽에 캐릭터, 오른쪽에 레이드와 갔는지 */
+.went { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 12px; padding: 6px 0; }
+.went > span { padding: 2px 0; overflow-wrap: anywhere; }
+.went li { min-height: 28px; flex-wrap: nowrap; font-size: 14px; }
+.went .went-done { color: var(--muted); }
+.went .yes { flex: none; color: var(--accent); }
+.went .no { flex: none; }
 .board summary > .muted { margin-left: auto; }
 .member summary strong { flex: 0 0 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .member summary > .muted { flex: 0 0 48px; text-align: right; }
