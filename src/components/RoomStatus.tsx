@@ -46,7 +46,7 @@ export default function RoomStatus({ members, myId, checks, onHide }: Props) {
                   {raids.map((raid) => (
                     <li key={raid.id} className={raid.done ? 'went-done' : undefined}>
                       <span>{raid.name}</span>
-                      <span className={raid.done ? 'yes' : 'no'}>{raid.done ? '✓ 완료' : '안 감'}</span>
+                      <span className={raid.done ? 'yes' : 'no'}>{raid.done ? '✓ 완료' : '남음'}</span>
                     </li>
                   ))}
                 </ul>
