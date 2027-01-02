@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
-import { checkKey, countDone, isWeekDone, rosterTasksOf, tasksOf } from '../lib/progress'
+import { checkKey, countDone, isWeekDone, rosterTasksOf, tasksOf, weeklyGroups } from '../lib/progress'
 import { boundOnlyIds, needsGoldPick, raidGold, weeklyGold } from '../lib/gold'
 import { weeklyDeadline } from '../lib/period'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
@@ -26,7 +26,22 @@ const COLUMNS: Task[] = [QUEST, ...RAIDS, ...OTHER_TASKS]
 const format = (gold: number) => gold.toLocaleString('ko-KR')
 const raidOf = (task: Task) => RAIDS.find((raid) => raid.id === task.id)
 
-export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
+export default function MyTasks({ me: all, boundIds, altIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
+  const [altPicked, setAltPicked] = useState(false)
+  const accounts = [false, true]
+    .map((alt) => ({ alt, characters: all.characters.filter(({ id }) => altIds.includes(id) === alt) }))
+    .filter(({ characters }) => characters.length > 0)
+  const account = accounts.find(({ alt }) => alt === altPicked) ?? accounts[0]
+  // 고른 계정의 캐릭터만 다룬다. 원정대 공통 숙제는 본계정에만 있다
+  const me: Member = {
+    ...all,
+    characters: account?.characters ?? [],
+    rosterTasks: account?.alt ? [] : all.rosterTasks,
+  }
+  /** 주간 숙제가 남은 캐릭터 수 */
+  const leftOf = (characters: Character[]) =>
+    weeklyGroups({ ...all, characters, rosterTasks: [] }).filter(({ ownerId, tasks }) => !isWeekDone(ownerId, tasks, checks))
+      .length
   const rosterTasks = rosterTasksOf(me)
   const boundOnly = boundOnlyIds(me, boundIds, altIds)
   // 15초마다 새로 그려지므로 그때의 시각을 쓴다
@@ -40,32 +55,19 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
     !boundOnly.includes(ownerId) &&
     tasks.some((task) => task.reset === 'weekly') &&
     !isWeekDone(ownerId, tasks, checks)
-  /** 부계정과 골드 캐릭터 표시. 한 계정에 6개 이하면 모두 골드 캐릭터라 골드는 표시하지 않는다 */
-  const tags = (characterId: string) => (
-    <>
-      {altIds.includes(characterId) && <span className="alt-tag">부계정</span>}
-      {needsGoldPick(me, altIds, characterId) && !boundIds.includes(characterId) && (
-        <span className="gold-tag">골드</span>
-      )}
-    </>
-  )
+  /** 골드 캐릭터 표시. 한 계정에 6개 이하면 모두 골드 캐릭터라 표시하지 않는다 */
+  const goldTag = (characterId: string) =>
+    needsGoldPick(me, altIds, characterId) &&
+    !boundIds.includes(characterId) && <span className="gold-tag">골드</span>
   const power = ({ combatPower }: Character) => (
     <span className="muted power">전투력 {Math.floor(combatPower).toLocaleString('ko-KR')}</span>
   )
-  /** 계정별 이번 주 골드. 부계정이 없으면 나누지 않는다 */
-  const goldRows = (alt: boolean) => {
-    const characters = me.characters.filter(({ id }) => altIds.includes(id) === alt)
-    const { all, earned } = weeklyGold({ ...me, characters }, boundOnly, checks)
-    return [
-      { label: '전체 골드', got: earned.total, max: all.total },
-      { label: '거래 골드', got: earned.tradable, max: all.tradable },
-      { label: '귀속 골드', got: earned.total - earned.tradable, max: all.total - all.tradable },
-    ]
-  }
-  const accounts = [
-    { name: '본계정', rows: goldRows(false) },
-    { name: '부계정', rows: goldRows(true) },
-  ].filter(({ rows }) => rows[0].max > 0)
+  const { all: goldAll, earned } = weeklyGold(me, boundOnly, checks)
+  const goldRows = [
+    { label: '전체 골드', got: earned.total, max: goldAll.total },
+    { label: '거래 골드', got: earned.tradable, max: goldAll.tradable },
+    { label: '귀속 골드', got: earned.total - earned.tradable, max: goldAll.total - goldAll.tradable },
+  ]
   const goldOf = (character: Character, raid: Raid) =>
     format(raidGold(character, raid, boundOnly.includes(character.id)).total)
   /** 방금 주간 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
@@ -119,7 +121,7 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
         <summary>
           <span>
             <strong>{title}</strong>
-            {character && tags(character.id)}
+            {character && goldTag(character.id)}
             {character && power(character)}
           </span>
           <span className="muted status">{status}</span>
@@ -136,6 +138,19 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
     <>
       <h2>내 숙제</h2>
 
+      {accounts.length > 1 && (
+        <div className="room-picker account-picker" role="group" aria-label="계정 고르기">
+          {accounts.map(({ alt, characters }) => {
+            const left = leftOf(characters)
+            return (
+              <button key={String(alt)} type="button" aria-pressed={account.alt === alt} onClick={() => setAltPicked(alt)}>
+                {alt ? '부계정' : '본계정'} <span className="muted">{left > 0 ? `${left}캐릭 남음` : '완료'}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {deadline && (
         <Deadline
           me={goldMe}
@@ -147,27 +162,22 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
         />
       )}
 
-      {accounts.length > 0 && (
+      {goldAll.total > 0 && (
         <div className="card gold">
           <strong>
             <GoldBarsIcon />
             이번 주 골드
           </strong>
-          {accounts.map(({ name, rows }) => (
-            <section key={name}>
-              {altIds.length > 0 && <h3>{name}</h3>}
-              <dl>
-                {rows.map(({ label, got, max }) => (
-                  <div key={label}>
-                    <dt className="muted">{label}</dt>
-                    <dd className="number">
-                      <strong>{format(got)}</strong> / {format(max)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+          <dl>
+            {goldRows.map(({ label, got, max }) => (
+              <div key={label}>
+                <dt className="muted">{label}</dt>
+                <dd className="number">
+                  <strong>{format(got)}</strong> / {format(max)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
 
@@ -211,7 +221,7 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
                   <tr key={character.id} className={rowState}>
                     <th scope="row">
                       {character.name}
-                      {tags(character.id)}
+                      {goldTag(character.id)}
                       {power(character)}
                     </th>
                     {columns.map((column) => {
