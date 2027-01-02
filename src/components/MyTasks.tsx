@@ -52,12 +52,20 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
   const power = ({ combatPower }: Character) => (
     <span className="muted power">전투력 {Math.floor(combatPower).toLocaleString('ko-KR')}</span>
   )
-  const { all, earned } = weeklyGold(me, boundOnly, checks)
-  const goldRows = [
-    { label: '전체 골드', got: earned.total, max: all.total },
-    { label: '거래 골드', got: earned.tradable, max: all.tradable },
-    { label: '귀속 골드', got: earned.total - earned.tradable, max: all.total - all.tradable },
-  ]
+  /** 계정별 이번 주 골드. 부계정이 없으면 나누지 않는다 */
+  const goldRows = (alt: boolean) => {
+    const characters = me.characters.filter(({ id }) => altIds.includes(id) === alt)
+    const { all, earned } = weeklyGold({ ...me, characters }, boundOnly, checks)
+    return [
+      { label: '전체 골드', got: earned.total, max: all.total },
+      { label: '거래 골드', got: earned.tradable, max: all.tradable },
+      { label: '귀속 골드', got: earned.total - earned.tradable, max: all.total - all.tradable },
+    ]
+  }
+  const accounts = [
+    { name: '본계정', rows: goldRows(false) },
+    { name: '부계정', rows: goldRows(true) },
+  ].filter(({ rows }) => rows[0].max > 0)
   const goldOf = (character: Character, raid: Raid) =>
     format(raidGold(character, raid, boundOnly.includes(character.id)).total)
   /** 방금 주간 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
@@ -139,22 +147,27 @@ export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetS
         />
       )}
 
-      {all.total > 0 && (
+      {accounts.length > 0 && (
         <div className="card gold">
           <strong>
             <GoldBarsIcon />
             이번 주 골드
           </strong>
-          <dl>
-            {goldRows.map(({ label, got, max }) => (
-              <div key={label}>
-                <dt className="muted">{label}</dt>
-                <dd className="number">
-                  <strong>{format(got)}</strong> / {format(max)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {accounts.map(({ name, rows }) => (
+            <section key={name}>
+              {altIds.length > 0 && <h3>{name}</h3>}
+              <dl>
+                {rows.map(({ label, got, max }) => (
+                  <div key={label}>
+                    <dt className="muted">{label}</dt>
+                    <dd className="number">
+                      <strong>{format(got)}</strong> / {format(max)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
         </div>
       )}
 
