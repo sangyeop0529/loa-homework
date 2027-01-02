@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, MAX_GOLD_CHARACTERS, MAX_RAIDS, RAIDS, ROSTER_TASKS } from '../data/tasks'
 import { setAppearance, useAppearance, type Appearance } from '../lib/appearance'
-import { needsGoldPick } from '../lib/gold'
+import { needsGoldPick, sameAccount } from '../lib/gold'
 import { autoLevel, levelOf } from '../lib/progress'
 import type { Character, ImportResult, Member, RaidId, Room, Task } from '../types'
 import InstallApp from './InstallApp'
@@ -14,6 +14,7 @@ interface Props {
   me: Member
   customOrder: boolean
   boundIds: string[]
+  altIds: string[]
   rooms: Room[]
   mutate: Mutate
   onReorder: (ids: string[]) => void
@@ -29,7 +30,7 @@ const APPEARANCES: { id: Appearance; name: string }[] = [
 const flip = (ids: string[], id: string) =>
   ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
 
-export default function Settings({ me, customOrder, boundIds, rooms, mutate, onReorder, onEnterRoom }: Props) {
+export default function Settings({ me, customOrder, boundIds, altIds, rooms, mutate, onReorder, onEnterRoom }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [renamed, setRenamed] = useState(false)
@@ -141,10 +142,16 @@ export default function Settings({ me, customOrder, boundIds, rooms, mutate, onR
           key={character.id}
           character={character}
           goldPick={
-            needsGoldPick(me)
-              ? { on: !boundIds.includes(character.id), full: me.characters.length - boundIds.length >= MAX_GOLD_CHARACTERS }
+            needsGoldPick(me, altIds, character.id)
+              ? {
+                  on: !boundIds.includes(character.id),
+                  full:
+                    sameAccount(me, altIds, character.id).filter(({ id }) => !boundIds.includes(id)).length >=
+                    MAX_GOLD_CHARACTERS,
+                }
               : null
           }
+          alt={altIds.includes(character.id)}
           busy={busy}
           save={save}
         />
@@ -271,13 +278,15 @@ export default function Settings({ me, customOrder, boundIds, rooms, mutate, onR
 
 interface CardProps {
   character: Character
-  /** 골드 캐릭터 지정 상태. 6개 이하로 등록했으면 고를 필요가 없어 null */
+  /** 골드 캐릭터 지정 상태. 한 계정에 6개 이하면 고를 필요가 없어 null */
   goldPick: { on: boolean; full: boolean } | null
+  /** 부계정 캐릭터인지 */
+  alt: boolean
   busy: boolean
   save: Mutate
 }
 
-function CharacterCard({ character, goldPick, busy, save }: CardProps) {
+function CharacterCard({ character, goldPick, alt, busy, save }: CardProps) {
   const { id, name, job, itemLevel, combatPower, raids, raidLevels, tasks } = character
   const pickedRaids = RAIDS.filter((raid) => raids.includes(raid.id))
 
@@ -296,6 +305,7 @@ function CharacterCard({ character, goldPick, busy, save }: CardProps) {
       <summary>
         <span>
           <strong>{name}</strong>
+          {alt && <span className="alt-tag">부계정</span>}
           {itemLevel !== null && <span className="muted"> Lv.{itemLevel.toLocaleString('ko-KR')}</span>}
         </span>
         <span className="muted">
@@ -360,6 +370,17 @@ function CharacterCard({ character, goldPick, busy, save }: CardProps) {
         />
         <details>
           <summary className="muted">더 보기</summary>
+          <p className="muted">부계정은 골드 캐릭터 수를 본계정과 따로 세요</p>
+          <div className="chips alt-pick">
+            <button
+              type="button"
+              aria-pressed={alt}
+              disabled={busy}
+              onClick={() => void save('PATCH', 'character', { id, alt: !alt })}
+            >
+              부계정 캐릭터
+            </button>
+          </div>
           <form className="power" onSubmit={savePower}>
             <label>
               전투력{job && ` · ${job}`}

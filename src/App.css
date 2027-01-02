@@ -93,7 +93,9 @@ summary::-webkit-details-marker { display: none; }
 .power { display: block; font-weight: 400; }
 .stack > details > summary:has(.power) { min-height: 64px; }
 /* 골드 캐릭터 표시 */
-.gold-tag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.gold-tag, .alt-tag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; font-size: 13px; font-weight: 400; white-space: nowrap; }
+.gold-tag { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.alt-tag { background: var(--line); color: var(--muted); }
 /* 누르는 영역은 44px, 보이는 크기는 작게 */
 .mode { flex: none; min-width: 44px; padding: 0; font-size: 13px; text-align: center; }
 .party { color: var(--party); }
@@ -220,6 +222,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .chips-card { display: grid; gap: 8px; }
 .card.chips-card { padding: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.alt-pick { margin: 8px 0 16px; }
 .chips button { padding: 0 12px; border: 1px solid var(--line); color: var(--muted); }
 .chips button[aria-pressed='true'] { border-color: var(--border); background: var(--line); color: var(--text); }
 .chips button[aria-pressed='true']::before { content: '✓ '; content: '✓ ' / ''; }

@@ -66,6 +66,8 @@ export interface RoomState {
   customOrder: boolean
   /** 내 캐릭터 중 골드 캐릭터로 지정하지 않은 것. 나에게만 보낸다 */
   boundIds: string[]
+  /** 내 캐릭터 중 부계정 캐릭터. 나에게만 보낸다 */
+  altIds: string[]
   /** 나와 members가 이번 기간에 완료한 숙제의 키 (checkKey) */
   checks: string[]
 }

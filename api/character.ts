@@ -1,6 +1,6 @@
 /**
  * POST   /api/character { name, job, combatPower } → 직접 추가
- * PATCH  /api/character { id, combatPower?, raids?, raidLevels?, soloRaids?, boundGold?, tasks? } → 수정
+ * PATCH  /api/character { id, combatPower?, raids?, raidLevels?, soloRaids?, boundGold?, alt?, tasks? } → 수정
  * DELETE /api/character { id } → 삭제
  */
 import { CHARACTER_TASKS, MAX_CHARACTERS, MAX_GOLD_CHARACTERS, MAX_RAIDS, RAIDS, defaultIds } from '../src/data/tasks.js'
@@ -61,10 +61,23 @@ export const PATCH = route(async (request) => {
   if (body.soloRaids !== undefined) row.solo_raids = readIds(body.soloRaids, RAIDS)
   if (body.boundGold !== undefined) {
     if (typeof body.boundGold !== 'boolean') throw new HttpError(400, '잘못된 요청이에요.')
-    if (!body.boundGold && (await countGold(me.id, id)) >= MAX_GOLD_CHARACTERS) {
-      throw new HttpError(409, `골드 캐릭터는 ${MAX_GOLD_CHARACTERS}개까지 지정할 수 있어요.`)
+    if (!body.boundGold) {
+      const [target] = await db.select<{ alt_account?: boolean }>('characters', {
+        select: '*',
+        id: eq(id),
+        member_id: eq(me.id),
+      })
+      if ((await countGold(me.id, target?.alt_account, id)) >= MAX_GOLD_CHARACTERS) {
+        throw new HttpError(409, `골드 캐릭터는 ${MAX_GOLD_CHARACTERS}개까지 지정할 수 있어요.`)
+      }
     }
     row.bound_gold = body.boundGold
+  }
+  if (body.alt !== undefined) {
+    if (typeof body.alt !== 'boolean') throw new HttpError(400, '잘못된 요청이에요.')
+    row.alt_account = body.alt
+    // 옮겨 간 계정에 골드 캐릭터 자리가 있으면 골드 캐릭터로 둔다
+    row.bound_gold = (await countGold(me.id, body.alt, id)) >= MAX_GOLD_CHARACTERS
   }
   if (body.tasks !== undefined) row.tasks = readIds(body.tasks, CHARACTER_TASKS)
   if (Object.keys(row).length === 0) throw new HttpError(400, '잘못된 요청이에요.')

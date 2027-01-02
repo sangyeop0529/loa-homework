@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CHARACTER_TASKS, LEVEL_NAMES, RAIDS } from '../data/tasks'
 import { checkKey, countDone, isWeekDone, rosterTasksOf, tasksOf } from '../lib/progress'
-import { isBoundOnly, needsGoldPick, raidGold, weeklyGold } from '../lib/gold'
+import { boundOnlyIds, needsGoldPick, raidGold, weeklyGold } from '../lib/gold'
 import { weeklyDeadline } from '../lib/period'
 import type { Character, Checks, Member, Raid, RaidId, Task } from '../types'
 import Deadline from './Deadline'
@@ -12,6 +12,8 @@ interface Props {
   me: Member
   /** 골드 캐릭터로 지정하지 않은 내 캐릭터 */
   boundIds: string[]
+  /** 내 부계정 캐릭터 */
+  altIds: string[]
   checks: Checks
   onToggle: (ownerId: string, taskId: string, done: boolean) => void
   onSetSolo: (characterId: string, raidId: RaidId, solo: boolean) => void
@@ -24,33 +26,40 @@ const COLUMNS: Task[] = [QUEST, ...RAIDS, ...OTHER_TASKS]
 const format = (gold: number) => gold.toLocaleString('ko-KR')
 const raidOf = (task: Task) => RAIDS.find((raid) => raid.id === task.id)
 
-export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
+export default function MyTasks({ me, boundIds, altIds, checks, onToggle, onSetSolo, onOpenSettings }: Props) {
   const rosterTasks = rosterTasksOf(me)
+  const boundOnly = boundOnlyIds(me, boundIds, altIds)
   // 15초마다 새로 그려지므로 그때의 시각을 쓴다
   const now = Date.now()
   const deadline = weeklyDeadline(now)
   // 월·화 강조는 골드 캐릭터와 원정대 공통만 본다
-  const goldMe = { ...me, characters: me.characters.filter(({ id }) => !isBoundOnly(me, boundIds, id)) }
-  const goldLeft = weeklyGold(goldMe, boundIds, checks)
+  const goldMe = { ...me, characters: me.characters.filter(({ id }) => !boundOnly.includes(id)) }
+  const goldLeft = weeklyGold(goldMe, boundOnly, checks)
   const isLate = (ownerId: string, tasks: Task[]) =>
     deadline === 'urgent' &&
-    !isBoundOnly(me, boundIds, ownerId) &&
+    !boundOnly.includes(ownerId) &&
     tasks.some((task) => task.reset === 'weekly') &&
     !isWeekDone(ownerId, tasks, checks)
-  /** 골드 캐릭터 표시. 6개 이하로 등록했으면 모두 골드 캐릭터라 표시하지 않는다 */
-  const goldTag = (characterId: string) =>
-    needsGoldPick(me) && !boundIds.includes(characterId) && <span className="gold-tag">골드</span>
+  /** 부계정과 골드 캐릭터 표시. 한 계정에 6개 이하면 모두 골드 캐릭터라 골드는 표시하지 않는다 */
+  const tags = (characterId: string) => (
+    <>
+      {altIds.includes(characterId) && <span className="alt-tag">부계정</span>}
+      {needsGoldPick(me, altIds, characterId) && !boundIds.includes(characterId) && (
+        <span className="gold-tag">골드</span>
+      )}
+    </>
+  )
   const power = ({ combatPower }: Character) => (
     <span className="muted power">전투력 {Math.floor(combatPower).toLocaleString('ko-KR')}</span>
   )
-  const { all, earned } = weeklyGold(me, boundIds, checks)
+  const { all, earned } = weeklyGold(me, boundOnly, checks)
   const goldRows = [
     { label: '전체 골드', got: earned.total, max: all.total },
     { label: '거래 골드', got: earned.tradable, max: all.tradable },
     { label: '귀속 골드', got: earned.total - earned.tradable, max: all.total - all.tradable },
   ]
   const goldOf = (character: Character, raid: Raid) =>
-    format(raidGold(character, raid, isBoundOnly(me, boundIds, character.id)).total)
+    format(raidGold(character, raid, boundOnly.includes(character.id)).total)
   /** 방금 주간 숙제를 다 끝낸 캐릭터. 이 카드만 한 번 반짝인다 */
   const [justDone, setJustDone] = useState('')
   // 아무 캐릭터도 안 하는 숙제는 표에서 뺀다
@@ -102,7 +111,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
         <summary>
           <span>
             <strong>{title}</strong>
-            {character && goldTag(character.id)}
+            {character && tags(character.id)}
             {character && power(character)}
           </span>
           <span className="muted status">{status}</span>
@@ -122,7 +131,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
       {deadline && (
         <Deadline
           me={goldMe}
-          goldOnly={needsGoldPick(me)}
+          goldOnly={boundOnly.length > 0}
           checks={checks}
           level={deadline}
           now={now}
@@ -189,7 +198,7 @@ export default function MyTasks({ me, boundIds, checks, onToggle, onSetSolo, onO
                   <tr key={character.id} className={rowState}>
                     <th scope="row">
                       {character.name}
-                      {goldTag(character.id)}
+                      {tags(character.id)}
                       {power(character)}
                     </th>
                     {columns.map((column) => {

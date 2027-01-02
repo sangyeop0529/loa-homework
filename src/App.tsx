@@ -51,7 +51,7 @@ export default function App() {
     )
   }
 
-  const { me, rooms, members, hiddenIds, boundIds } = room
+  const { me, rooms, members, hiddenIds, boundIds, altIds } = room
   const selected = rooms.find((item) => item.id === roomId)
   const theme = selected?.theme ? THEMES[selected.theme] : undefined
   const visible = members.filter((member) => !hiddenIds.includes(member.id))
@@ -84,6 +84,7 @@ export default function App() {
           me={me}
           customOrder={room.customOrder}
           boundIds={boundIds}
+          altIds={altIds}
           rooms={rooms}
           mutate={mutate}
           onReorder={setOrder}
@@ -95,6 +96,7 @@ export default function App() {
             <MyTasks
               me={me}
               boundIds={boundIds}
+              altIds={altIds}
               checks={checks}
               onToggle={toggle}
               onSetSolo={setSolo}

@@ -47,6 +47,7 @@ create table if not exists public.characters (
   raid_levels jsonb not null default '{}',
   solo_raids text[] not null default '{}', -- 동료 모드로 갈 레이드. 없으면 파티
   bound_gold boolean not null default false, -- true면 골드 캐릭터가 아니라 귀속 골드만 받는다
+  alt_account boolean not null default false, -- 부계정 캐릭터. 골드 캐릭터 수를 본계정과 따로 센다
   tasks text[] not null default '{}',
   created_at timestamptz not null default now(),
   unique (member_id, name)

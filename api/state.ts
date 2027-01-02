@@ -26,6 +26,7 @@ interface CharacterRow {
   raid_levels: Character['raidLevels']
   solo_raids: RaidId[]
   bound_gold: boolean
+  alt_account?: boolean
   tasks: string[]
 }
 
@@ -61,7 +62,7 @@ export const GET = route(async (request) => {
   const people = oneOf([...new Set([me.id, ...members.map((member) => member.id)])])
   const [characters, checks] = await Promise.all([
     db.selectAll<CharacterRow>('characters', {
-      select: 'id,member_id,name,job,item_level,combat_power,raids,raid_levels,solo_raids,bound_gold,tasks',
+      select: '*', // 008 SQL을 실행하기 전에는 alt_account가 없다
       member_id: people,
       order: 'created_at,id',
     }),
@@ -102,6 +103,7 @@ export const GET = route(async (request) => {
     hiddenIds: me.hidden_members,
     customOrder: order.length > 0,
     boundIds: characters.filter((row) => row.member_id === me.id && row.bound_gold).map((row) => row.id),
+    altIds: characters.filter((row) => row.member_id === me.id && row.alt_account).map((row) => row.id),
     checks: checks.map((check) => `${check.owner_id}:${check.task_id}`),
   }
   return json(state)
